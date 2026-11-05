@@ -1,283 +1,92 @@
+# 🎬 MovieDock — Official Ecosystem
 
-# 🎬 MovieDock
+<p align="center">
+  <img src="public/images/app-icon.png" alt="MovieDock Logo" width="100" style="border-radius: 22px;" />
+</p>
 
-### Your Entertainment. One Destination.
+<p align="center">
+  <strong>Next-Gen 4K HDR Streaming & Direct Media Downloader</strong><br>
+  <em>Cross-Platform Entertainment: Android • Windows PC • Web</em>
+</p>
 
-**MovieDock** is a modern entertainment platform designed to bring movies, TV series, Turkish dramas, Korean dramas, and more into one convenient experience.
+<p align="center">
+  <a href="https://www.moviedock.space/"><img src="https://img.shields.io/badge/Official_Website-moviedock.space-rose?style=for-the-badge&logo=googlechrome&logoColor=white&color=f43f5e" alt="Official Website"></a>
+  <a href="https://app.moviedock.space/"><img src="https://img.shields.io/badge/Web_Player-app.moviedock.space-blue?style=for-the-badge&logo=safari&logoColor=white&color=0284c7" alt="Web App"></a>
+  <img src="https://img.shields.io/badge/Downloads-24.1K+-success?style=for-the-badge&logo=android&logoColor=white&color=10b981" alt="Live Downloads">
+  <img src="https://img.shields.io/badge/Status-Stable_v1.2.0-orange?style=for-the-badge&color=f59e0b" alt="Release">
+</p>
 
-Built with Flutter, MovieDock focuses on a premium user interface, convenient streaming, offline downloads, and a smooth entertainment experience.
+---
 
+## 🌟 Overview
+
+**MovieDock** is a high-performance cross-platform entertainment ecosystem built to provide seamless 4K HDR streaming and direct offline media downloading. It aggregates Movies, Web Series, Korean Dramas, Turkish Dramas, and Anime into a unified, cinematic interface.
+
+Powered by hardware decoding (MPV Engine), MovieDock ensures lag-free 60 FPS playback with dual-audio channel switching and real-time synchronized multi-language subtitles.
+
+---
+
+## ✨ Key Features
+
+- 🎥 **Cinema in 4K HDR** — Stream unlimited movies and series with 60 FPS hardware decoding (HEVC / AV1 / VP9).
+- 🔊 **Dolby & Dual Audio** — Instant audio track switching (Original, Hindi/Urdu dubbing, English) with synced subtitles.
+- 📥 **Direct Multi-Threaded Downloader** — Resumable downloads saved directly to your native storage without sandbox file locks.
+- 🔐 **Private Offline Vault** — Encrypted in-app media vault for offline binging anytime, anywhere.
+- 📺 **Android TV & FireStick Ready** — Native 16:9 widescreen layout with full D-pad remote control navigation.
+- 💻 **Verified Windows PC Client** — Available directly on the official Microsoft Store for PC users.
+- 🌐 **Instant Web Player** — Stream directly in browser without installing any package via `app.moviedock.space`.
+
+---
+
+## 📱 Cross-Platform Deployments
+
+| Platform | Channel | Link |
+| :--- | :--- | :--- |
+| **Official Landing Portal** | Web Hub | [moviedock.space](https://www.moviedock.space/) |
+| **Web Streaming Player** | Progressive Web App | [app.moviedock.space](https://app.moviedock.space/) |
+| **Windows PC App** | Microsoft Store | [Get from Microsoft Store](https://apps.microsoft.com/detail/9PBBQQMT0958?hl=en-us&gl=US&ocid=pdpshare) |
+| **Android APK Release** | GitHub Releases | [Download Latest APK](https://github.com/SALMAN-ORAKXI/MovieDock-WEBSITE/releases) |
+
+---
+
+## 🛠️ Technology Stack
+Frontend Portal : Vite + React (TypeScript) + Tailwind CSS
+Mobile App : Flutter & Dart (Cross-Platform Mobile-First Architecture)
+State Management : Riverpod
+Database & Backend : Supabase (PostgreSQL, Row Level Security, Metadata API)
+Local Storage : SQLite / Hive
+Media Engine : Native MPV Decoding & Video Player
+Networking : Dio HTTP Client with Multi-Threaded Chunk Streaming
+Code
 ---
 
 ## 👨‍💻 About the Founder
 
 **Salman Khan Orakzai**  
-Founder & Developer of MovieDock  
-Founder of BIT MODS
+*Founder & Lead Architect — MovieDock*  
+*Founder — BIT MODS*
 
-MovieDock is an independent entertainment project created with the vision of making digital entertainment accessible through a modern, user-friendly application.
-
-From application development and UI design to backend integration and performance improvements, MovieDock represents an ongoing journey of learning, innovation, and building technology.
-
-📍 Location: Kurram Agency, Bagan, Pakistan
+- 📍 **Origin:** Bagan, Kurram Agency, Khyber Pakhtunkhwa, Pakistan
+- 🏀 **Background:** Former Pakistan Under-19 National Basketball Athlete turned Full-Stack & Mobile Software Engineer.
+- 🎯 **Vision:** Crafting high-performance digital ecosystems and accessible entertainment tools with modern UI/UX principles.
 
 ---
 
-## 🌟 About MovieDock
+## 🌐 Connect & Support
 
-MovieDock is developed using Flutter and Dart, with a focus on a cinematic, mobile-first entertainment experience.
-
-The project combines modern application development practices with a clean interface, movie discovery, streaming, and offline viewing capabilities.
-
-### ✨ Key Features
-
-- 🎥 **Movies & TV Series** — Explore entertainment content in one place.
-- 🇹🇷 **Turkish Dramas** — Discover Turkish drama content.
-- 🇰🇷 **Korean Dramas** — Explore Korean entertainment.
-- 🔎 **Search & Discovery** — Find content using search and category filters.
-- ▶️ **Online Streaming** — Watch available content through supported playback links.
-- 📥 **Offline Downloads** — Download supported content for offline viewing.
-- 🔐 **Private Offline Vault** — Access downloaded content within the app.
-- 🎨 **Premium Dark UI** — A modern, cinematic interface with elegant styling.
-- ⚡ **Performance-Focused Development** — Built with Flutter for a responsive experience.
-- ☁️ **Backend Integration** — Uses Supabase for supported database and content metadata operations.
-
-*Feature availability may vary depending on the current app version and backend configuration.*
+- 🎵 **Official TikTok:** [@MOVIEDOCKOFFICIAL](https://www.tiktok.com/@moviedockofficial)
+- 💻 **BIT MODS Studio:** [bit-mods.vercel.app](https://bit-mods.vercel.app/)
+- 💬 **WhatsApp Support:** [Chat Directly on WhatsApp](https://wa.me/923275176283)
 
 ---
-
-## 🛠️ Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Flutter | Cross-platform UI development |
-| Dart | Application programming language |
-| Riverpod | State management |
-| Supabase | Backend and database integration |
-| SQLite | Local database storage |
-| Dio | HTTP networking |
-| Flutter Downloader | Download management |
-| Google Fonts | Typography |
-| Cached Network Image | Image loading and caching |
-| Flutter Animate | UI animations |
-
----
-
-## 📱 Application Details
-
-- **Application Name:** MovieDock
-- **Developer:** Salman Khan Orakzai
-- **Platform:** Android
-- **Framework:** Flutter
-- **Programming Language:** Dart
-- **Package ID:** `com.moviedocker.salmankhan.moviedock`
-- **Category:** Entertainment
-- **Project Type:** Mobile Application
-
----
-
-## 🚀 Getting Started
-
-Follow these steps to run the project locally.
-
-### Prerequisites
-
-Install the following tools:
-
-- Flutter SDK
-- Dart SDK (included with Flutter)
-- Android Studio
-- Android SDK
-- Git
-- A code editor such as Visual Studio Code
-
-### 1. Clone the Repository
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
-### 2. Open the Project
-
-```bash
-cd moviedock
-```
-
-### 3. Install Dependencies
-
-```bash
-flutter pub get
-```
-
-### 4. Configure Backend Credentials
-
-If your version requires Supabase, configure the project using your own Supabase project URL and public/publishable client key.
-
-Never commit private service-role keys, database passwords, or other secrets to GitHub.
-
-### 5. Run the Application
-
-Connect an Android device or start an emulator.
-
-```bash
-flutter run
-```
-
-### 6. Build an Android APK
-
-```bash
-flutter build apk --release
-```
-
-The generated APK is normally available at:
-
-```text
-build/app/outputs/flutter-apk/app-release.apk
-```
-
-**Note:** Build requirements may vary with the Flutter SDK, Android Gradle Plugin, and dependencies used by your checkout.
-
----
-
-## 📂 Project Structure
-
-```text
-moviedock/
-├── android/
-├── ios/
-├── lib/
-│   ├── models/
-│   ├── providers/
-│   ├── screens/
-│   ├── services/
-│   └── main.dart
-├── assets/
-├── test/
-├── pubspec.yaml
-├── analysis_options.yaml
-└── README.md
-```
-
-*This is a representative structure. Your actual repository may contain additional folders or different file names.*
-
----
-
-## 🔒 Privacy & Security
-
-MovieDock's backend and offline features depend on the configuration of the deployed application.
-
-- Keep private backend credentials outside source control.
-- Use appropriate database access policies and Row Level Security (RLS).
-- Validate access to protected resources.
-- Avoid exposing private API keys in application code.
-- Respect content ownership and applicable copyright laws.
-
----
-
-## 🌐 Official Links
-
-🎬 **MovieDock Website:**  
-https://www.moviedock.space/
-
-📱 **MovieDock Web App:**  
-https://app.moviedock.space/
-
-💻 **BIT MODS:**  
-https://bit-mods.vercel.app/
-
-🎵 **Official TikTok:**  
-[@MOVIEDOCKOFFICIAL](https://www.tiktok.com/@MOVIEDOCKOFFICIAL)
-
----
-
-## 🗺️ Future Roadmap
-
-Planned improvements and development goals include:
-
-- [ ] Enhanced movie discovery and genre filtering
-- [ ] Improved download progress and recovery
-- [ ] Reliable offline playback
-- [ ] Dual-audio and subtitle support
-- [ ] Watchlists and audience reviews
-- [ ] Advanced search experience
-- [ ] Performance optimization and crash reduction
-- [ ] Desktop and web experience improvements
-- [ ] Enhanced streaming and playback controls
-
-*The roadmap represents development goals and does not guarantee a release date.*
-
----
-
-## 🤝 Contributions
-
-Contributions, suggestions, bug reports, and ideas are welcome.
-
-To contribute:
-
-1. Fork this repository.
-2. Create a feature branch.
-3. Make your changes.
-4. Test your changes.
-5. Submit a Pull Request describing your improvements.
-
-Please report bugs with clear reproduction steps and relevant error logs. Never include passwords, private keys, or sensitive user information in reports.
-
----
-
-## 👨‍🎨 Developer & Credits
-
-**Salman Khan Orakzai**  
-Founder & Developer — MovieDock  
-Founder — BIT MODS
-
-Built with passion for technology, entertainment, and software development.
-
----
-
-
----
-
-## 💼 Hire Me — App, Website & Logo Development
-
-Need a professional digital solution for your business, startup, or personal project?
-
-I offer development services for:
-
-- 📱 **Mobile App Development** — Android applications using Flutter.
-- 🌐 **Website Development** — Modern, responsive websites and web applications.
-- 🎨 **Logo & UI/UX Design** — Creative logos, application interfaces, and branding.
-- 💻 **Custom Software Solutions** — Digital solutions tailored to your requirements.
-
-### 📲 Contact Me on WhatsApp
-
-**Developer:** Salman Khan Orakzai  
-**Founder of:** MovieDock & BIT MODS
-
-Have a project idea? Let's turn it into reality!
-
-👉 **[Chat with Me Directly on WhatsApp](https://wa.me/923275176283)**
-
-📞 WhatsApp: [+92 327 5176283](https://wa.me/923275176283)
-
-*Contact me directly to discuss your project, requirements, and pricing.*
-
----
-
 
 ## ⚖️ Disclaimer
 
-MovieDock is an entertainment software project. Availability of movies, series, streaming links, and downloads depends on the configured content sources and applicable permissions.
-
-The project and its contributors should respect copyright, licensing requirements, and the terms of third-party services. Third-party trademarks and services belong to their respective owners.
+MovieDock is an entertainment exploration software and streaming aggregator interface. Availability of media streams, subtitles, and external download links depends on configured dynamic backend sources. All media trademarks, logos, and copyrighted titles belong to their respective production houses and owners.
 
 ---
 
-## ⭐ Support the Project
-
-If you find MovieDock interesting, consider starring the repository ⭐
-
-Your support helps encourage continued development, improvements, and new features.
-
-**MovieDock — Discover. Watch. Enjoy.**
-
-© MovieDock | Developed by Salman Khan Orakzai
+<p align="center">
+  Crafted with ❤️ by <strong>Salman Khan Orakzai</strong> • MovieDock © 2026<br>
+  <em>Discover. Watch. Enjoy.</em>
+</p>
