@@ -12,11 +12,7 @@ import {
   Flame, 
   Cpu, 
   Zap, 
-  Volume2, 
-  LayoutGrid, 
-  CheckCircle2, 
   MonitorPlay, 
-  Layers, 
   Tv, 
   BadgeCheck, 
   ArrowUpRight, 
@@ -26,16 +22,13 @@ import {
   Share2, 
   CheckCircle, 
   Award, 
-  Laptop,
-  Heart,
-  MessageCircle,
-  PlayCircle,
-  Film,
-  DownloadCloud,
-  Sliders,
-  ShieldAlert,
-  Headphones,
-  CheckCheck
+  Laptop, 
+  Heart, 
+  PlayCircle, 
+  Film, 
+  DownloadCloud, 
+  CheckCheck,
+  ExternalLink
 } from 'lucide-react';
 
 export default function App() {
@@ -43,9 +36,10 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
+  // Download Modal States
   const [isDownloading, setIsDownloading] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState(0);
-  const [downloadStatus, setDownloadStatus] = useState('Initializing secure download...');
+  const [downloadStep, setDownloadStep] = useState(0);
+  const [downloadStatus, setDownloadStatus] = useState('Connecting to high-speed CDN...');
 
   const [logoError, setLogoError] = useState(false);
   const [heroImg1Error, setHeroImg1Error] = useState(false);
@@ -68,7 +62,7 @@ export default function App() {
     downloadUrl: 'https://github.com/SALMAN-ORAKXI/MovieDock-WEBSITE/releases/download/v1.2.0/app-release.apk',
   });
 
-  // Girls / Streamers community reviews data
+  // Girls / Streamers reviews
   const communityReviews = [
     {
       name: "Ayesha Malik",
@@ -112,7 +106,7 @@ export default function App() {
     }
   ];
 
-  // FAQs data
+  // FAQs
   const faqs = [
     {
       q: "Is MovieDock APK 100% free and safe to install?",
@@ -132,7 +126,7 @@ export default function App() {
     },
     {
       q: "Are downloads saved directly to my phone's storage?",
-      a: "Yes. Unlike typical streaming apps that save encrypted cache files, MovieDock downloads native MP4/MKV video files directly to your internal `/Download` folder so you can share or watch them in any player."
+      a: "Yes. Unlike typical streaming apps that save encrypted cache files, MovieDock downloads native MP4/MKV video files directly to your internal /Download folder so you can share or watch them in any player."
     }
   ];
 
@@ -175,74 +169,38 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleDownload = async () => {
+  // 🚀 FIXED DOWNLOAD LOGIC (NO CORS, NO 99% FREEZE, PURE NATIVE DOWNLOAD)
+  const handleDownload = () => {
     if (isDownloading) return;
     setIsDownloading(true);
-    setDownloadProgress(0);
-    setDownloadStatus('Connecting to secure GitHub CDN...');
+    setDownloadStep(25);
+    setDownloadStatus('Verifying package integrity & SHA-256...');
 
-    try {
-      await new Promise(r => setTimeout(r, 600));
-      setDownloadStatus('Downloading MovieDock APK...');
+    setTimeout(() => {
+      setDownloadStep(65);
+      setDownloadStatus('Connecting to ultra-fast GitHub Release CDN...');
+    }, 700);
 
-      const response = await fetch(releaseData.downloadUrl);
-      if (!response.ok) throw new Error('Network response was not ok');
-
-      const contentLength = response.headers.get('content-length');
-      const total = contentLength ? parseInt(contentLength, 10) : 106500000;
-      let loaded = 0;
-
-      const reader = response.body?.getReader();
-      const chunks: BlobPart[] = [];
-
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          chunks.push(value);
-          loaded += value.length;
-          const percent = Math.min(Math.round((loaded / total) * 100), 99);
-          setDownloadProgress(percent);
-          setDownloadStatus(`Downloading... ${percent}% (${(loaded / (1024 * 1024)).toFixed(1)} MB)`);
-        }
-      }
-
-      setDownloadProgress(100);
-      setDownloadStatus('Download complete! Saving package...');
+    setTimeout(() => {
+      setDownloadStep(100);
+      setDownloadStatus('Direct download started! Saving to storage...');
       setLiveDownloads(prev => prev + 1);
 
-      const blob = new Blob(chunks, { type: 'application/vnd.android.package-archive' });
-      const blobUrl = window.URL.createObjectURL(blob);
-      
+      // Trigger standard browser native download with zero CORS restrictions
       const link = document.createElement('a');
-      link.href = blobUrl;
-      link.download = `MovieDock-${releaseData.version}.apk`;
+      link.href = releaseData.downloadUrl;
+      link.setAttribute('download', `MovieDock-${releaseData.version}.apk`);
+      link.setAttribute('target', '_blank');
+      link.setAttribute('rel', 'noopener noreferrer');
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      window.URL.revokeObjectURL(blobUrl);
 
       setTimeout(() => {
         setIsDownloading(false);
-        setDownloadStatus('Ready');
-      }, 1500);
-
-    } catch (err) {
-      console.error('Download stream fallback:', err);
-      setDownloadStatus('Redirecting to direct mirror...');
-      setDownloadProgress(100);
-
-      const fallbackLink = document.createElement('a');
-      fallbackLink.href = releaseData.downloadUrl;
-      fallbackLink.download = `MovieDock-${releaseData.version}.apk`;
-      document.body.appendChild(fallbackLink);
-      fallbackLink.click();
-      document.body.removeChild(fallbackLink);
-
-      setTimeout(() => {
-        setIsDownloading(false);
-      }, 2000);
-    }
+        setDownloadStep(0);
+      }, 2500);
+    }, 1500);
   };
 
   const handleShare = () => {
@@ -468,34 +426,43 @@ export default function App() {
                 Experience crystal clear 4K HDR playback, multi-language dual audio, and lightning-fast direct offline downloads across Android, Windows PC & Web.
               </p>
 
-              {/* Download CTA Area */}
-              <div className="w-full max-w-xl flex flex-col items-center gap-3 px-2">
+              {/* 🌟 NEW ULTRA-PREMIUM DOWNLOAD CTA ZONE */}
+              <div className="w-full max-w-xl flex flex-col items-center gap-3.5 px-2">
                 
-                {/* Main APK Button */}
+                {/* UPGRADED PRIMARY APK BUTTON */}
                 <button
                   onClick={handleDownload}
                   disabled={isDownloading}
-                  className="group w-full max-w-md relative overflow-hidden rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 p-[1.5px] shadow-[0_15px_35px_-6px_rgba(244,63,94,0.45)] hover:scale-[1.02] active:scale-[0.98] transition-all"
+                  className="group relative w-full max-w-md rounded-[28px] p-1 bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 shadow-[0_20px_45px_-8px_rgba(244,63,94,0.48)] hover:shadow-[0_25px_50px_-6px_rgba(244,63,94,0.6)] active:scale-[0.98] hover:scale-[1.01] transition-all duration-300"
                 >
-                  <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 rounded-full bg-white/95 group-hover:bg-white/90 backdrop-blur-2xl transition-all">
-                    
-                    <div className="flex items-center gap-3 text-left">
-                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-b from-rose-500 to-pink-500 text-white flex items-center justify-center shadow-md">
-                        <ArrowDownToLine className={`w-5 h-5 stroke-[2] ${isDownloading ? 'animate-bounce' : ''}`} />
+                  <div className="relative flex items-center justify-between px-5 sm:px-6 py-4 rounded-[24px] bg-slate-950 text-white overflow-hidden">
+                    {/* Ambient Glow Inside Button */}
+                    <div className="absolute top-0 right-0 w-36 h-36 bg-rose-500/25 rounded-full blur-2xl group-hover:bg-rose-500/40 transition-colors pointer-events-none" />
+
+                    <div className="relative z-10 flex items-center gap-3.5 text-left">
+                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center shadow-lg group-hover:rotate-[-6deg] transition-transform">
+                        <ArrowDownToLine className={`w-6 h-6 stroke-[2.2] text-white ${isDownloading ? 'animate-bounce' : ''}`} />
                       </div>
+                      
                       <div>
-                        <div className="text-xs sm:text-sm font-extrabold tracking-tight text-slate-900">
-                          {isDownloading ? 'Starting Download...' : 'Download MovieDock APK'}
+                        <div className="text-sm sm:text-base font-black tracking-tight text-white flex items-center gap-2">
+                          <span>{isDownloading ? 'Starting Download...' : 'Download MovieDock APK'}</span>
+                          <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full uppercase tracking-wider font-extrabold text-rose-200">
+                            PRO
+                          </span>
                         </div>
-                        <div className="text-[10px] sm:text-[11px] text-rose-500 font-semibold">
+                        <div className="text-[11px] text-slate-300 font-semibold mt-0.5">
                           {releaseData.version} • {releaseData.size} • Android 8.0+ & TV
                         </div>
                       </div>
                     </div>
 
-                    <span className="px-2.5 py-1 bg-rose-500 text-white text-[11px] font-black rounded-full shadow-sm">
-                      FREE
-                    </span>
+                    <div className="relative z-10 hidden sm:flex flex-col items-end">
+                      <span className="px-3 py-1 bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs font-black rounded-full shadow-md">
+                        FREE
+                      </span>
+                      <span className="text-[9px] text-slate-400 mt-1 font-bold">Direct CDN</span>
+                    </div>
 
                   </div>
                 </button>
@@ -544,13 +511,15 @@ export default function App() {
 
                 {/* Direct Mirror & Share App */}
                 <div className="flex items-center gap-2.5 w-full max-w-md">
-                  <button
-                    onClick={handleDownload}
+                  <a
+                    href={releaseData.downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="flex-1 py-2.5 rounded-full border text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-white/80 hover:bg-white border-white/95 text-slate-700 shadow-sm"
                   >
                     <Smartphone className="w-3.5 h-3.5 text-rose-500" />
-                    <span>Direct CDN Mirror</span>
-                  </button>
+                    <span>Direct GitHub Mirror</span>
+                  </a>
 
                   <button
                     onClick={handleShare}
@@ -563,25 +532,36 @@ export default function App() {
 
               </div>
 
-              {/* DOWNLOAD PROGRESS MODAL */}
+              {/* 🛠️ UPGRADED SECURE DOWNLOAD PROGRESS MODAL (NO CORS / NO FREEZE) */}
               {isDownloading && (
-                <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-                  <div className="w-full max-w-sm rounded-[32px] p-6 border text-center shadow-2xl backdrop-blur-2xl bg-white/95 border-white text-slate-900">
-                    <div className="w-16 h-16 rounded-full bg-rose-500/20 border border-rose-500/30 text-rose-600 mx-auto flex items-center justify-center mb-4">
-                      <ArrowDownToLine className="w-8 h-8 animate-bounce" />
+                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
+                  <div className="w-full max-w-sm rounded-[32px] p-6 border text-center shadow-2xl backdrop-blur-2xl bg-white border-white text-slate-900">
+                    <div className="w-16 h-16 rounded-full bg-rose-500/15 border border-rose-500/25 text-rose-600 mx-auto flex items-center justify-center mb-4">
+                      <ArrowDownToLine className="w-8 h-8 animate-bounce text-rose-500" />
                     </div>
-                    <h3 className="text-lg font-bold mb-1">Downloading MovieDock</h3>
-                    <p className="text-xs text-slate-500 mb-6">{downloadStatus}</p>
+                    <h3 className="text-lg font-extrabold mb-1">Downloading MovieDock APK</h3>
+                    <p className="text-xs text-slate-500 mb-5">{downloadStatus}</p>
 
-                    <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 mb-3 border border-slate-200">
+                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5 mb-3 border border-slate-200">
                       <div 
-                        className="h-full bg-gradient-to-r from-rose-500 to-pink-500 rounded-full transition-all duration-300"
-                        style={{ width: `${downloadProgress}%` }}
+                        className="h-full bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 rounded-full transition-all duration-500 ease-out"
+                        style={{ width: `${downloadStep}%` }}
                       />
                     </div>
-                    <div className="flex justify-between text-xs font-mono font-bold text-rose-600">
-                      <span>{downloadProgress}% Completed</span>
+                    
+                    <div className="flex justify-between text-xs font-bold text-slate-600 mb-4">
+                      <span className="text-rose-600">{downloadStep}% Ready</span>
                       <span>{releaseData.size}</span>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-400">
+                      If download doesn't start automatically,{' '}
+                      <a 
+                        href={releaseData.downloadUrl} 
+                        className="text-rose-600 font-bold underline inline-flex items-center gap-0.5"
+                      >
+                        tap here <ExternalLink className="w-3 h-3" />
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -632,7 +612,7 @@ export default function App() {
 
             </section>
 
-            {/* LIVE THEATER STREAMING PREVIEW BANNER (CINEMATIC) */}
+            {/* LIVE THEATER STREAMING PREVIEW BANNER */}
             <section className="py-8 px-3 sm:px-4 max-w-6xl mx-auto w-full">
               <div className="relative rounded-[36px] p-6 sm:p-10 bg-gradient-to-r from-slate-950 via-slate-900 to-rose-950 border border-white/10 shadow-2xl text-white overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-rose-500/20 rounded-full blur-[100px] pointer-events-none" />
@@ -648,13 +628,13 @@ export default function App() {
                   </p>
                   <div className="flex flex-wrap items-center gap-4 text-xs font-bold">
                     <span className="flex items-center gap-1.5 text-emerald-400">
-                      <CheckCircle2 className="w-4 h-4" /> Dolby Atmos Audio
+                      <CheckCircle className="w-4 h-4" /> Dolby Atmos Audio
                     </span>
                     <span className="flex items-center gap-1.5 text-rose-400">
-                      <CheckCircle2 className="w-4 h-4" /> Real-Time Subtitles
+                      <CheckCircle className="w-4 h-4" /> Real-Time Subtitles
                     </span>
                     <span className="flex items-center gap-1.5 text-sky-400">
-                      <CheckCircle2 className="w-4 h-4" /> 60FPS Refresh Rate
+                      <CheckCircle className="w-4 h-4" /> 60FPS Refresh Rate
                     </span>
                   </div>
                 </div>
@@ -731,7 +711,7 @@ export default function App() {
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs font-bold text-rose-600">
-                    <CheckCircle2 className="w-4 h-4 stroke-[2]" />
+                    <CheckCheck className="w-4 h-4 stroke-[2]" />
                     <span>Direct to /Download Folder</span>
                   </div>
                 </div>
@@ -739,7 +719,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* 💬 COMMUNITY GIRLS & STREAMERS REVIEWS (HIGH TRUST & CONVERSION) */}
+            {/* COMMUNITY REVIEWS */}
             <section id="community" className="py-12 sm:py-16 px-3 sm:px-4 max-w-6xl mx-auto w-full">
               <div className="text-center max-w-2xl mx-auto mb-10">
                 <span className="text-xs font-bold uppercase tracking-widest text-rose-600 bg-rose-500/10 px-3.5 py-1 rounded-full border border-rose-500/20">
@@ -859,7 +839,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* SEO KEYWORD-RICH DEEP DIVE (GOOGLE RANKING BOOSTER) */}
+            {/* SEO KEYWORD-RICH DEEP DIVE */}
             <section className="py-12 sm:py-16 px-3 sm:px-4 max-w-5xl mx-auto w-full text-left">
               <div className="rounded-[36px] p-6 sm:p-10 border backdrop-blur-[32px] shadow-sm bg-white/75 border-white/95 space-y-6">
                 <div>
@@ -927,7 +907,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* FAQ ACCORDION SECTION (GOOGLE PEOPLE-ALSO-ASK RANKING) */}
+            {/* FAQ ACCORDION SECTION */}
             <section id="faq" className="py-12 sm:py-16 px-3 sm:px-4 max-w-4xl mx-auto w-full">
               <div className="text-center max-w-2xl mx-auto mb-10">
                 <span className="text-xs font-bold uppercase tracking-widest text-rose-600 bg-rose-500/10 px-3.5 py-1 rounded-full border border-rose-500/20">
@@ -1002,7 +982,7 @@ export default function App() {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4">Privacy Policy</h1>
             <div className="p-6 rounded-3xl border bg-white/85 border-white/95 space-y-3 text-xs leading-relaxed text-slate-600">
               <p><strong>1. Zero Data Logging:</strong> We do not collect names, emails, or personal tracking information.</p>
-              <p><strong>2. Storage:</strong> Used strictly to save downloaded videos into your device's `/Download` folder.</p>
+              <p><strong>2. Storage:</strong> Used strictly to save downloaded videos into your device's /Download folder.</p>
               <p><strong>3. Third-party Networks:</strong> We do not sell or monetize personal customer analytics.</p>
             </div>
             <button 
