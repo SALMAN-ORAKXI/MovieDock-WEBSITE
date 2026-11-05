@@ -28,7 +28,15 @@ import {
   Film, 
   DownloadCloud, 
   CheckCheck,
-  ExternalLink
+  ExternalLink,
+  ShieldAlert,
+  Mail,
+  Phone,
+  Lock,
+  FileText,
+  UserCheck,
+  AlertTriangle,
+  Scale
 } from 'lucide-react';
 
 export default function App() {
@@ -51,6 +59,8 @@ export default function App() {
   const MICROSOFT_STORE_URL = 'https://apps.microsoft.com/detail/9PBBQQMT0958?hl=en-us&gl=US&ocid=pdpshare';
   const WEB_APP_URL = 'https://app.moviedock.space';
   const TIKTOK_URL = 'https://www.tiktok.com/@moviedockofficial';
+  const OFFICIAL_EMAIL = 'khan772246@gmail.com';
+  const OFFICIAL_PHONE = '+92 327 5176283';
 
   // Base 24,100 Downloads Locked
   const BASE_DOWNLOAD_COUNT = 24100;
@@ -61,6 +71,30 @@ export default function App() {
     size: '101.5 MB',
     downloadUrl: 'https://github.com/SALMAN-ORAKXI/MovieDock-WEBSITE/releases/download/v1.2.0/app-release.apk',
   });
+
+  // Direct URL path detection for Amazon Appstore & Google (e.g. /privacy or #privacy)
+  useEffect(() => {
+    const path = window.location.pathname.toLowerCase();
+    const hash = window.location.hash.toLowerCase();
+    if (path.includes('privacy') || hash === '#privacy') {
+      setCurrentPage('privacy');
+    } else if (path.includes('creator') || hash === '#creator') {
+      setCurrentPage('creator');
+    }
+  }, []);
+
+  const navigateTo = (page: 'home' | 'privacy' | 'creator') => {
+    setCurrentPage(page);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (page === 'privacy') {
+      window.history.pushState({}, '', '/privacy');
+    } else if (page === 'creator') {
+      window.history.pushState({}, '', '/creator');
+    } else {
+      window.history.pushState({}, '', '/');
+    }
+  };
 
   // Girls / Streamers reviews
   const communityReviews = [
@@ -169,7 +203,7 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // 🚀 FIXED DOWNLOAD LOGIC (NO CORS, NO 99% FREEZE, PURE NATIVE DOWNLOAD)
+  // 🚀 NATIVE DIRECT DOWNLOAD (NO CORS ISSUE)
   const handleDownload = () => {
     if (isDownloading) return;
     setIsDownloading(true);
@@ -186,7 +220,6 @@ export default function App() {
       setDownloadStatus('Direct download started! Saving to storage...');
       setLiveDownloads(prev => prev + 1);
 
-      // Trigger standard browser native download with zero CORS restrictions
       const link = document.createElement('a');
       link.href = releaseData.downloadUrl;
       link.setAttribute('download', `MovieDock-${releaseData.version}.apk`);
@@ -208,10 +241,10 @@ export default function App() {
       navigator.share({
         title: 'MovieDock - 4K Streaming & Downloader',
         text: 'Download MovieDock APK for Android and stream unlimited 4K movies & anime!',
-        url: window.location.href,
+        url: 'https://www.moviedock.space/',
       }).catch(() => {});
     } else {
-      navigator.clipboard.writeText(window.location.href);
+      navigator.clipboard.writeText('https://www.moviedock.space/');
       setShareToast(true);
       setTimeout(() => setShareToast(false), 2500);
     }
@@ -220,7 +253,7 @@ export default function App() {
   const scrollToDownload = () => {
     setMobileMenuOpen(false);
     if (currentPage !== 'home') {
-      setCurrentPage('home');
+      navigateTo('home');
       setTimeout(() => {
         document.getElementById('download-zone')?.scrollIntoView({ behavior: 'smooth' });
       }, 100);
@@ -249,7 +282,7 @@ export default function App() {
         }`}>
           
           <div 
-            onClick={() => { setCurrentPage('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
+            onClick={() => navigateTo('home')} 
             className="flex items-center gap-2.5 cursor-pointer group"
           >
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl p-1 shadow-sm group-hover:scale-105 transition-transform flex items-center justify-center overflow-hidden border bg-gradient-to-b from-white to-pink-50 border-white">
@@ -282,21 +315,21 @@ export default function App() {
 
           <div className="hidden lg:flex items-center gap-1 p-1 rounded-full border bg-slate-200/50 border-white/80 backdrop-blur-2xl shadow-inner">
             <button 
-              onClick={() => { setCurrentPage('home'); setTimeout(() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' }), 50); }}
+              onClick={() => { navigateTo('home'); setTimeout(() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' }), 50); }}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:text-rose-600 hover:bg-white/90 transition-all"
             >
               <Compass className="w-3.5 h-3.5 stroke-[2]" /> Features
             </button>
 
             <button 
-              onClick={() => { setCurrentPage('home'); setTimeout(() => document.getElementById('community')?.scrollIntoView({ behavior: 'smooth' }), 50); }}
+              onClick={() => { navigateTo('home'); setTimeout(() => document.getElementById('community')?.scrollIntoView({ behavior: 'smooth' }), 50); }}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:text-rose-600 hover:bg-white/90 transition-all"
             >
               <Heart className="w-3.5 h-3.5 stroke-[2] text-rose-500 fill-rose-500/20" /> Reviews
             </button>
 
             <button 
-              onClick={() => { setCurrentPage('home'); setTimeout(() => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' }), 50); }}
+              onClick={() => { navigateTo('home'); setTimeout(() => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' }), 50); }}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:text-rose-600 hover:bg-white/90 transition-all"
             >
               <HelpCircle className="w-3.5 h-3.5 stroke-[2]" /> FAQ
@@ -323,12 +356,21 @@ export default function App() {
             </a>
 
             <button 
-              onClick={() => { setCurrentPage('creator'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              onClick={() => navigateTo('creator')}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
                 currentPage === 'creator' ? 'bg-rose-500 text-white shadow-md' : 'text-slate-700 hover:text-rose-600 hover:bg-white/90'
               }`}
             >
               <Award className="w-3.5 h-3.5 stroke-[2]" /> Creator
+            </button>
+
+            <button 
+              onClick={() => navigateTo('privacy')}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                currentPage === 'privacy' ? 'bg-rose-500 text-white shadow-md' : 'text-slate-700 hover:text-rose-600 hover:bg-white/90'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5 stroke-[2]" /> Privacy
             </button>
           </div>
 
@@ -373,20 +415,20 @@ export default function App() {
               <span className="flex items-center gap-2 text-xs"><Laptop className="w-4 h-4 text-blue-500" /> Microsoft Store (PC)</span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
-            <button onClick={() => { setCurrentPage('home'); setMobileMenuOpen(false); setTimeout(() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' }), 50); }} className="flex items-center gap-2.5 text-left font-bold px-4 py-2 text-xs hover:bg-rose-50">
+            <button onClick={() => { navigateTo('home'); setTimeout(() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' }), 50); }} className="flex items-center gap-2.5 text-left font-bold px-4 py-2 text-xs hover:bg-rose-50">
               <Compass className="w-4 h-4 text-rose-500" /> Features
             </button>
-            <button onClick={() => { setCurrentPage('home'); setMobileMenuOpen(false); setTimeout(() => document.getElementById('community')?.scrollIntoView({ behavior: 'smooth' }), 50); }} className="flex items-center gap-2.5 text-left font-bold px-4 py-2 text-xs hover:bg-rose-50">
+            <button onClick={() => { navigateTo('home'); setTimeout(() => document.getElementById('community')?.scrollIntoView({ behavior: 'smooth' }), 50); }} className="flex items-center gap-2.5 text-left font-bold px-4 py-2 text-xs hover:bg-rose-50">
               <Heart className="w-4 h-4 text-rose-500 fill-rose-500/20" /> User Reviews
             </button>
-            <button onClick={() => { setCurrentPage('home'); setMobileMenuOpen(false); setTimeout(() => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' }), 50); }} className="flex items-center gap-2.5 text-left font-bold px-4 py-2 text-xs hover:bg-rose-50">
+            <button onClick={() => { navigateTo('home'); setTimeout(() => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' }), 50); }} className="flex items-center gap-2.5 text-left font-bold px-4 py-2 text-xs hover:bg-rose-50">
               <HelpCircle className="w-4 h-4 text-rose-500" /> FAQ Section
             </button>
-            <button onClick={() => { setCurrentPage('creator'); setMobileMenuOpen(false); }} className="flex items-center gap-2.5 text-left font-bold px-4 py-2 text-xs hover:bg-rose-50">
+            <button onClick={() => navigateTo('creator')} className="flex items-center gap-2.5 text-left font-bold px-4 py-2 text-xs hover:bg-rose-50">
               <Award className="w-4 h-4 text-rose-500" /> Founder Story
             </button>
-            <button onClick={() => { setCurrentPage('privacy'); setMobileMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex items-center gap-2.5 text-left font-bold px-4 py-2 text-xs hover:bg-rose-50">
-              <ShieldCheck className="w-4 h-4 text-rose-500 stroke-[2]" /> Privacy Policy
+            <button onClick={() => navigateTo('privacy')} className="flex items-center gap-2.5 text-left font-bold px-4 py-2 text-xs hover:bg-rose-50 text-rose-600 bg-rose-50/50 rounded-xl">
+              <ShieldCheck className="w-4 h-4 text-rose-500 stroke-[2]" /> Privacy Policy & 18+ Disclosure
             </button>
             <button onClick={scrollToDownload} className="w-full mt-2 py-3 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-rose-500/30 text-xs">
               <ArrowDownToLine className="w-4 h-4 stroke-[2]" /> Download MovieDock APK
@@ -426,17 +468,15 @@ export default function App() {
                 Experience crystal clear 4K HDR playback, multi-language dual audio, and lightning-fast direct offline downloads across Android, Windows PC & Web.
               </p>
 
-              {/* 🌟 NEW ULTRA-PREMIUM DOWNLOAD CTA ZONE */}
+              {/* 🌟 ULTRA-PREMIUM DOWNLOAD CTA ZONE */}
               <div className="w-full max-w-xl flex flex-col items-center gap-3.5 px-2">
                 
-                {/* UPGRADED PRIMARY APK BUTTON */}
                 <button
                   onClick={handleDownload}
                   disabled={isDownloading}
                   className="group relative w-full max-w-md rounded-[28px] p-1 bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 shadow-[0_20px_45px_-8px_rgba(244,63,94,0.48)] hover:shadow-[0_25px_50px_-6px_rgba(244,63,94,0.6)] active:scale-[0.98] hover:scale-[1.01] transition-all duration-300"
                 >
                   <div className="relative flex items-center justify-between px-5 sm:px-6 py-4 rounded-[24px] bg-slate-950 text-white overflow-hidden">
-                    {/* Ambient Glow Inside Button */}
                     <div className="absolute top-0 right-0 w-36 h-36 bg-rose-500/25 rounded-full blur-2xl group-hover:bg-rose-500/40 transition-colors pointer-events-none" />
 
                     <div className="relative z-10 flex items-center gap-3.5 text-left">
@@ -469,7 +509,6 @@ export default function App() {
 
                 {/* Microsoft Store & Web App Buttons */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-md">
-                  
                   <a
                     href={MICROSOFT_STORE_URL}
                     target="_blank"
@@ -506,7 +545,6 @@ export default function App() {
                     </div>
                     <ArrowUpRight className="w-4 h-4 text-rose-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </a>
-
                 </div>
 
                 {/* Direct Mirror & Share App */}
@@ -532,7 +570,7 @@ export default function App() {
 
               </div>
 
-              {/* 🛠️ UPGRADED SECURE DOWNLOAD PROGRESS MODAL (NO CORS / NO FREEZE) */}
+              {/* DOWNLOAD PROGRESS MODAL */}
               {isDownloading && (
                 <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
                   <div className="w-full max-w-sm rounded-[32px] p-6 border text-center shadow-2xl backdrop-blur-2xl bg-white border-white text-slate-900">
@@ -612,7 +650,7 @@ export default function App() {
 
             </section>
 
-            {/* LIVE THEATER STREAMING PREVIEW BANNER */}
+            {/* LIVE THEATER BANNER */}
             <section className="py-8 px-3 sm:px-4 max-w-6xl mx-auto w-full">
               <div className="relative rounded-[36px] p-6 sm:p-10 bg-gradient-to-r from-slate-950 via-slate-900 to-rose-950 border border-white/10 shadow-2xl text-white overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-rose-500/20 rounded-full blur-[100px] pointer-events-none" />
@@ -672,7 +710,6 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full">
-                
                 <div className="md:col-span-2 backdrop-blur-[32px] rounded-[32px] p-6 sm:p-8 flex flex-col justify-between border bg-white/75 border-white/95 shadow-sm text-left">
                   <div className="flex items-center justify-between mb-4">
                     <div className="w-11 h-11 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-600">
@@ -715,7 +752,6 @@ export default function App() {
                     <span>Direct to /Download Folder</span>
                   </div>
                 </div>
-
               </div>
             </section>
 
@@ -907,7 +943,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* FAQ ACCORDION SECTION */}
+            {/* FAQ ACCORDION */}
             <section id="faq" className="py-12 sm:py-16 px-3 sm:px-4 max-w-4xl mx-auto w-full">
               <div className="text-center max-w-2xl mx-auto mb-10">
                 <span className="text-xs font-bold uppercase tracking-widest text-rose-600 bg-rose-500/10 px-3.5 py-1 rounded-full border border-rose-500/20">
@@ -950,12 +986,12 @@ export default function App() {
                   Bagan Kurram Agency • Pakistan
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
-                  Salman Khan — <span className="text-rose-600">Pioneering Vision</span>
+                  Salman Khan Orakzai — <span className="text-rose-600">Pioneering Vision</span>
                 </h2>
                 <p className="text-xs sm:text-sm leading-relaxed text-slate-700">
-                  From the mountains of <strong>Bagan, Kurram Agency</strong>, Salman Khan is the first Pakhtoon developer of his region to build a global cross-platform streaming ecosystem. Combining his athletic discipline as a former <strong>Pakistan Under-19 Basketball Player</strong> with full-stack code craftsmanship.
+                  From the mountains of <strong>Bagan, Kurram Agency</strong>, Salman Khan Orakzai is the first Pakhtoon developer of his region to build a global cross-platform streaming ecosystem. Combining his athletic discipline as a former <strong>Pakistan Under-19 Basketball Player</strong> with full-stack code craftsmanship.
                 </p>
-                <div className="pt-2">
+                <div className="pt-2 flex flex-wrap gap-3">
                   <a 
                     href={TIKTOK_URL}
                     target="_blank"
@@ -964,11 +1000,17 @@ export default function App() {
                   >
                     Follow Official TikTok <ArrowUpRight className="w-3.5 h-3.5" />
                   </a>
+                  <a 
+                    href={`mailto:${OFFICIAL_EMAIL}`}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-md hover:bg-slate-800 transition-all"
+                  >
+                    <Mail className="w-3.5 h-3.5" /> Contact Developer
+                  </a>
                 </div>
                 <div className="pt-4">
                   <button 
-                    onClick={() => setCurrentPage('home')}
-                    className="px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold"
+                    onClick={() => navigateTo('home')}
+                    className="px-5 py-2.5 rounded-full bg-slate-100 text-slate-800 text-xs font-bold hover:bg-slate-200 transition-all"
                   >
                     ← Back to Home
                   </button>
@@ -977,20 +1019,241 @@ export default function App() {
             </div>
           </div>
         ) : (
-          /* PRIVACY PAGE */
-          <div className="pt-28 pb-16 px-3 sm:px-4 max-w-3xl mx-auto text-left">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4">Privacy Policy</h1>
-            <div className="p-6 rounded-3xl border bg-white/85 border-white/95 space-y-3 text-xs leading-relaxed text-slate-600">
-              <p><strong>1. Zero Data Logging:</strong> We do not collect names, emails, or personal tracking information.</p>
-              <p><strong>2. Storage:</strong> Used strictly to save downloaded videos into your device's /Download folder.</p>
-              <p><strong>3. Third-party Networks:</strong> We do not sell or monetize personal customer analytics.</p>
+          /* ========================================================================= */
+          /* 🛡️ ULTRA-PREMIUM PRIVACY POLICY & 18+ APPSTORE COMPLIANCE SCREEN */
+          /* ========================================================================= */
+          <div className="pt-28 pb-20 px-3 sm:px-4 max-w-4xl mx-auto text-left">
+            
+            {/* Header Card */}
+            <div className="rounded-[36px] p-6 sm:p-10 border backdrop-blur-[32px] shadow-sm bg-white/90 border-white/95 mb-8">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-xs font-black uppercase tracking-wider mb-4">
+                <ShieldCheck className="w-4 h-4 text-rose-500" /> Amazon Appstore & Google Verified Policy
+              </div>
+              
+              <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight mb-2">
+                Privacy Policy & Content Rating Disclosure
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500">
+                Official Compliance Document • Last Updated & Reviewed: <strong>November 2026</strong> • Application: <strong>MovieDock</strong>
+              </p>
+
+              {/* Founder & Official Helpline Pinned Box */}
+              <div className="mt-6 p-4 rounded-2xl bg-gradient-to-r from-rose-50 via-pink-50 to-white border border-rose-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+                <div>
+                  <div className="font-black text-slate-900 text-sm flex items-center gap-1.5">
+                    <UserCheck className="w-4 h-4 text-rose-600" /> Salman Khan Orakzai (Founder & Lead Architect)
+                  </div>
+                  <div className="text-slate-600 mt-0.5">
+                    Location: Bagan, Kurram Agency, Khyber Pakhtunkhwa, Pakistan
+                  </div>
+                </div>
+                
+                <div className="flex flex-wrap items-center gap-2">
+                  <a 
+                    href={`mailto:${OFFICIAL_EMAIL}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-600 font-bold hover:bg-rose-50 shadow-sm"
+                  >
+                    <Mail className="w-3.5 h-3.5" /> {OFFICIAL_EMAIL}
+                  </a>
+                  <a 
+                    href={`https://wa.me/923275176283`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-sm"
+                  >
+                    <Phone className="w-3.5 h-3.5" /> {OFFICIAL_PHONE}
+                  </a>
+                </div>
+              </div>
             </div>
-            <button 
-              onClick={() => setCurrentPage('home')}
-              className="mt-6 px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold"
-            >
-              ← Back to Home
-            </button>
+
+            {/* Policy Clauses Cards */}
+            <div className="space-y-6">
+
+              {/* ⚠️ 18+ & ALL AGES CONTENT DISCLOSURE (CRITICAL FOR AMAZON APPROVAL) */}
+              <div className="rounded-[32px] p-6 sm:p-8 border backdrop-blur-[32px] shadow-sm bg-gradient-to-br from-white via-rose-50/30 to-amber-50/20 border-rose-200/80">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600">
+                    <AlertTriangle className="w-5 h-5 stroke-[2.2]" />
+                  </div>
+                  <div>
+                    <h2 className="text-base sm:text-lg font-black text-slate-900">
+                      1. Age Rating & Dual Content Classification (18+ & General Family)
+                    </h2>
+                    <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider">
+                      Mandatory Content Advisory
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-xs sm:text-sm leading-relaxed text-slate-700 space-y-3">
+                  <p>
+                    <strong>MovieDock</strong> is a multi-genre global streaming aggregator that contains both <strong>Non-18+ (Family & General Audience)</strong> media as well as <strong>18+ (Mature Audience / Adult)</strong> cinema:
+                  </p>
+                  
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 pb-2">
+                    <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
+                      <span className="font-extrabold flex items-center gap-1.5 text-emerald-700 mb-1">
+                        <CheckCircle className="w-4 h-4" /> Non-18+ Family Content
+                      </span>
+                      Includes animated features, Korean Dramas (K-Drama), Turkish Dramas, educational documentaries, and general audience cinema suitable for all ages.
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs">
+                      <span className="font-extrabold flex items-center gap-1.5 text-rose-700 mb-1">
+                        <ShieldAlert className="w-4 h-4" /> 18+ Mature & Action Content
+                      </span>
+                      Includes thrillers, action, graphic violence, romantic cinema, strong language, and adult themes strictly restricted to users aged 18 years or older.
+                    </div>
+                  </div>
+
+                  <p>
+                    <strong>Parental Advisory & Gate:</strong> Users under the age of 18 are strictly prohibited from accessing mature 18+ content filters without verified parental or legal guardian consent and guidance.
+                  </p>
+                </div>
+              </div>
+
+              {/* 2. ZERO PERSONAL DATA LOGGING */}
+              <div className="rounded-[32px] p-6 sm:p-8 border backdrop-blur-[32px] shadow-sm bg-white/85 border-white/95">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-600">
+                    <Lock className="w-5 h-5 stroke-[2]" />
+                  </div>
+                  <div>
+                    <h2 className="text-base sm:text-lg font-black text-slate-900">
+                      2. Zero Personal Data Logging Policy
+                    </h2>
+                    <span className="text-[11px] font-bold text-slate-400">Strict Privacy by Design</span>
+                  </div>
+                </div>
+
+                <div className="text-xs sm:text-sm leading-relaxed text-slate-600 space-y-2">
+                  <p>
+                    We respect your fundamental right to digital privacy. MovieDock does <strong>NOT</strong> require account registration, login credentials, emails, phone numbers, or credit card information to stream public media.
+                  </p>
+                  <p>
+                    We do not track individual identity, browsing keystrokes, personal search histories, or cross-app mobile activity.
+                  </p>
+                </div>
+              </div>
+
+              {/* 3. DEVICE PERMISSIONS & STORAGE USAGE */}
+              <div className="rounded-[32px] p-6 sm:p-8 border backdrop-blur-[32px] shadow-sm bg-white/85 border-white/95">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600">
+                    <Smartphone className="w-5 h-5 stroke-[2]" />
+                  </div>
+                  <div>
+                    <h2 className="text-base sm:text-lg font-black text-slate-900">
+                      3. Device Permissions & Offline Storage Access
+                    </h2>
+                    <span className="text-[11px] font-bold text-slate-400">Android Scoped Storage Disclosure</span>
+                  </div>
+                </div>
+
+                <div className="text-xs sm:text-sm leading-relaxed text-slate-600 space-y-2">
+                  <p>
+                    MovieDock requests minimal permissions strictly needed for core multimedia playback:
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1.5">
+                    <li><strong>Storage / Write Media Permission:</strong> Used solely when a user intentionally taps "Download" to save video files (MP4/MKV) into the device's native <code className="bg-slate-100 px-2 py-0.5 rounded text-rose-600 font-bold">/Download</code> folder.</li>
+                    <li><strong>Network Access:</strong> Required to establish encrypted HTTPS streaming sockets and retrieve real-time subtitle tracks.</li>
+                    <li><strong>Foreground Service:</strong> Enables background download resumption without Android terminating active download threads.</li>
+                  </ul>
+                </div>
+              </div>
+
+              {/* 4. THIRD-PARTY ARCHITECTURE */}
+              <div className="rounded-[32px] p-6 sm:p-8 border backdrop-blur-[32px] shadow-sm bg-white/85 border-white/95">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600">
+                    <Globe className="w-5 h-5 stroke-[2]" />
+                  </div>
+                  <div>
+                    <h2 className="text-base sm:text-lg font-black text-slate-900">
+                      4. Third-Party Integrations & CDN Delivery
+                    </h2>
+                    <span className="text-[11px] font-bold text-slate-400">Infrastructure Providers</span>
+                  </div>
+                </div>
+
+                <div className="text-xs sm:text-sm leading-relaxed text-slate-600 space-y-2">
+                  <p>
+                    MovieDock leverages industry-standard secure services:
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1.5">
+                    <li><strong>GitHub Releases CDN:</strong> Binary APK hosting and release verification.</li>
+                    <li><strong>Supabase Database:</strong> Encrypted metadata management (title names, poster backdrops).</li>
+                    <li><strong>Monetag & Security Verification:</strong> Non-intrusive domain verification and fraud prevention.</li>
+                  </ul>
+                </div>
+              </div>
+
+              {/* 5. DMCA & COPYRIGHT */}
+              <div className="rounded-[32px] p-6 sm:p-8 border backdrop-blur-[32px] shadow-sm bg-white/85 border-white/95">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600">
+                    <Scale className="w-5 h-5 stroke-[2]" />
+                  </div>
+                  <div>
+                    <h2 className="text-base sm:text-lg font-black text-slate-900">
+                      5. DMCA Compliance & Content Takedown
+                    </h2>
+                    <span className="text-[11px] font-bold text-slate-400">Copyright Protection (17 U.S.C. § 512)</span>
+                  </div>
+                </div>
+
+                <div className="text-xs sm:text-sm leading-relaxed text-slate-600 space-y-2">
+                  <p>
+                    MovieDock is an indexing interface and does not host, upload, or own proprietary video streams on central origin servers. If you are a copyright owner or an authorized agent and wish to submit a takedown request, please email our direct legal desk at <a href={`mailto:${OFFICIAL_EMAIL}`} className="text-rose-600 font-bold underline">{OFFICIAL_EMAIL}</a>. Notices are processed within 24 to 48 business hours.
+                  </p>
+                </div>
+              </div>
+
+              {/* 6. CONTACT & HELPLINE CARD */}
+              <div className="rounded-[32px] p-6 sm:p-8 border backdrop-blur-[32px] shadow-sm bg-slate-900 text-white">
+                <div className="flex items-center gap-3 mb-3">
+                  <Phone className="w-5 h-5 text-rose-400" />
+                  <h2 className="text-base sm:text-lg font-black">
+                    6. Privacy Officer & Helpline Contact
+                  </h2>
+                </div>
+                
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+                  For questions concerning Amazon Appstore compliance, data rights, or content advisory, contact Founder Salman Khan Orakzai directly:
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-bold">
+                  <div className="p-3.5 rounded-2xl bg-white/10 border border-white/10 flex items-center gap-3">
+                    <Mail className="w-4 h-4 text-rose-400" />
+                    <div>
+                      <div className="text-[10px] text-slate-400">Official Email</div>
+                      <div>{OFFICIAL_EMAIL}</div>
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-white/10 border border-white/10 flex items-center gap-3">
+                    <Phone className="w-4 h-4 text-emerald-400" />
+                    <div>
+                      <div className="text-[10px] text-slate-400">WhatsApp Support Helpline</div>
+                      <div>{OFFICIAL_PHONE} (03275176283)</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Back to Home Button */}
+            <div className="mt-8 text-center">
+              <button 
+                onClick={() => navigateTo('home')}
+                className="px-6 py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-lg transition-all"
+              >
+                ← Back to MovieDock Home
+              </button>
+            </div>
+
           </div>
         )}
       </main>
@@ -1014,14 +1277,14 @@ export default function App() {
               <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="text-slate-800 hover:text-rose-600 flex items-center gap-1">
                 TikTok Official <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
-              <button onClick={() => setCurrentPage('creator')} className="hover:text-rose-600">About Creator</button>
-              <button onClick={() => setCurrentPage('privacy')} className="hover:text-rose-600">Privacy Policy</button>
+              <button onClick={() => navigateTo('creator')} className="hover:text-rose-600">About Creator</button>
+              <button onClick={() => navigateTo('privacy')} className="text-rose-600 font-extrabold">Privacy Policy & 18+</button>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-200/60 pt-4 text-slate-500 text-center sm:text-left">
-            <span>Crafted with ❤️ by <strong>Salman Khan</strong> • MovieDock © 2026</span>
-            <span>v1.2.0 Stable Release • All Rights Reserved</span>
+            <span>Crafted with ❤️ by <strong>Salman Khan Orakzai</strong> • MovieDock © 2026</span>
+            <span>Helpline: {OFFICIAL_PHONE} • {OFFICIAL_EMAIL}</span>
           </div>
         </div>
       </footer>
