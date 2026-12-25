@@ -32,7 +32,8 @@ import {
   Flame,
   Volume2,
   Lock,
-  Layers
+  UserCheck,
+  Scale
 } from 'lucide-react';
 
 export default function App() {
@@ -82,6 +83,41 @@ export default function App() {
       setCurrentPage('creator');
     }
   }, []);
+
+  // Auto-Scroll Screenshots Gallery Effect (Left to Right)
+  useEffect(() => {
+    if (currentPage !== 'home') return;
+    const track = galleryRef.current;
+    if (!track) return;
+
+    let scrollInterval: ReturnType<typeof setInterval>;
+    const startAutoScroll = () => {
+      scrollInterval = setInterval(() => {
+        if (!track) return;
+        if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 15) {
+          track.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          track.scrollBy({ left: 300, behavior: 'smooth' });
+        }
+      }, 3200);
+    };
+
+    startAutoScroll();
+
+    const stopAutoScroll = () => clearInterval(scrollInterval);
+    track.addEventListener('mouseenter', stopAutoScroll);
+    track.addEventListener('mouseleave', startAutoScroll);
+    track.addEventListener('touchstart', stopAutoScroll, { passive: true });
+    track.addEventListener('touchend', startAutoScroll);
+
+    return () => {
+      clearInterval(scrollInterval);
+      track.removeEventListener('mouseenter', stopAutoScroll);
+      track.removeEventListener('mouseleave', startAutoScroll);
+      track.removeEventListener('touchstart', stopAutoScroll);
+      track.removeEventListener('touchend', startAutoScroll);
+    };
+  }, [currentPage]);
 
   const navigateTo = (page: 'home' | 'privacy' | 'creator', hashTarget?: string) => {
     setCurrentPage(page);
@@ -145,7 +181,7 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Native High-Speed Trigger (Zero CORS / Zero 99% Hang)
+  // Native Direct Download (Zero CORS / Zero 99% Freeze)
   const handleDownload = () => {
     if (isDownloading) return;
     setIsDownloading(true);
@@ -194,18 +230,18 @@ export default function App() {
 
   const scrollGallery = (direction: 'left' | 'right') => {
     if (galleryRef.current) {
-      const offset = direction === 'left' ? -320 : 320;
+      const offset = direction === 'left' ? -300 : 300;
       galleryRef.current.scrollBy({ left: offset, behavior: 'smooth' });
     }
   };
 
   const screenshots = [
-    { title: "Home Catalog", desc: "Curated 4K cinema & continue watching row.", img: "/images/screen-home.png", tag: "4K Home" },
-    { title: "Smart Explore", desc: "Filter by genre, dual audio, and release year.", img: "/images/screen-explore.png", tag: "Filters" },
-    { title: "Title Details", desc: "Rich synopsis, cast info, and quality picker.", img: "/images/screen-details.png", tag: "Metadata" },
-    { title: "4K MPV Player", desc: "Gesture controls & 30+ language subtitles.", img: "/images/screen-player.png", tag: "60 FPS" },
-    { title: "Offline Vault", desc: "Fast multi-threaded direct phone storage save.", img: "/images/screen-downloads.png", tag: "Offline" },
-    { title: "TV Remote Mode", desc: "Adaptive 16:9 D-pad remote controller mode.", img: "/images/screen-profile.png", tag: "Android TV" },
+    { title: "Home Catalog", desc: "Curated 4K cinema & continue watching row.", img: "/images/screen-home.png", fallbackImg: "", tag: "4K Home" },
+    { title: "Smart Explore", desc: "Filter by genre, dual audio, and release year.", img: "/images/screen-explore.png", fallbackImg: "", tag: "Filters" },
+    { title: "Title Details", desc: "Rich synopsis, cast info, and quality picker.", img: "/images/screen-details.png", fallbackImg: "", tag: "Metadata" },
+    { title: "4K MPV Player", desc: "Gesture controls & 30+ language subtitles.", img: "/images/screen-player.png", fallbackImg: "/screen-player.png", tag: "60 FPS" },
+    { title: "Offline Vault", desc: "Fast multi-threaded direct phone storage save.", img: "/images/screen-downloads.png", fallbackImg: "", tag: "Offline" },
+    { title: "TV Remote Mode", desc: "Adaptive 16:9 D-pad remote controller mode.", img: "/images/screen-profile.png", fallbackImg: "", tag: "Android TV" },
   ];
 
   const faqs = [
@@ -215,7 +251,7 @@ export default function App() {
     },
     {
       q: "How can I download MovieDock APK?",
-      a: "Tap the main 'Download MovieDock' button. The APK file is directly downloaded from verified GitHub releases and Cloudflare CDN with zero third-party ads or redirects."
+      a: "Tap any 'Download MovieDock' button on this page. The APK file is directly downloaded from verified GitHub releases and Cloudflare CDN with zero third-party ads or redirects."
     },
     {
       q: "How do I install the APK on Android?",
@@ -238,22 +274,14 @@ export default function App() {
   return (
     <div className="min-h-screen w-full max-w-[100vw] overflow-x-hidden font-['Inter',sans-serif] bg-[#090909] text-white selection:bg-[#E50925] selection:text-white flex flex-col relative">
       
-      {/* Liquid Animations & Shimmer Keyframes */}
+      {/* Liquid Animations & Smooth Scrolling */}
       <style>{`
-        @keyframes liquid-glow {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
         @keyframes liquid-sweep {
           0% { transform: translateX(-150%) skewX(-25deg); }
           50%, 100% { transform: translateX(250%) skewX(-25deg); }
         }
         .animate-liquid-sweep {
           animation: liquid-sweep 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-        .liquid-border {
-          background-size: 200% 200%;
-          animation: liquid-glow 4s ease infinite;
         }
         @keyframes floatSlow {
           0%, 100% { transform: translateY(0px); }
@@ -267,35 +295,25 @@ export default function App() {
       `}</style>
 
       {/* ========================================================================= */}
-      {/* 1. FLOATING GLASS NAVIGATION BAR */}
+      {/* 1. FLOATING LIQUID GLASS NAVBAR */}
       {/* ========================================================================= */}
-      <header className="sticky top-3 sm:top-4 z-50 px-3 sm:px-6 lg:px-8 pointer-events-none">
-        <nav className={`pointer-events-auto max-w-6xl mx-auto rounded-full px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-4 transition-all duration-300 backdrop-blur-2xl border border-white/10 shadow-[0_15px_35px_-10px_rgba(229,9,37,0.25)] ${
+      <header className="fixed top-3 sm:top-4 left-0 right-0 z-50 px-3 sm:px-6 lg:px-8 pointer-events-none">
+        <nav className={`pointer-events-auto max-w-6xl mx-auto rounded-full px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4 transition-all duration-300 backdrop-blur-2xl border border-white/10 shadow-[0_15px_35px_-10px_rgba(229,9,37,0.25)] ${
           scrolled ? 'bg-[#111111]/95 border-[#E50925]/40 shadow-2xl' : 'bg-[#141414]/80'
         }`}>
           
-          {/* Left: Official Logo + Brand Name (Replaced MD with Real Logo) */}
-          <div 
-            onClick={() => navigateTo('home')} 
-            className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group"
-          >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full p-0.5 bg-gradient-to-br from-[#E50925] via-rose-500 to-[#171717] flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform overflow-hidden">
+          {/* Brand Logo */}
+          <div onClick={() => navigateTo('home')} className="flex items-center gap-2 sm:gap-3 cursor-pointer group shrink-0">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full p-0.5 bg-gradient-to-br from-[#E50925] via-rose-500 to-[#171717] flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform overflow-hidden">
               {!logoError ? (
-                <img 
-                  src="/images/app-icon.png" 
-                  alt="MovieDock Official Logo" 
-                  onError={() => setLogoError(true)}
-                  className="w-full h-full object-contain rounded-full bg-black p-0.5"
-                />
+                <img src="/images/app-icon.png" alt="MovieDock Official Logo" onError={() => setLogoError(true)} className="w-full h-full object-contain rounded-full bg-black p-0.5" />
               ) : (
-                <div className="w-full h-full rounded-full bg-[#171717] flex items-center justify-center text-white font-mono text-xs font-bold">
-                  MD
-                </div>
+                <div className="w-full h-full rounded-full bg-[#171717] flex items-center justify-center text-white font-mono text-xs font-bold">MD</div>
               )}
             </div>
             <span className="font-['Manrope'] font-bold text-sm sm:text-base tracking-tight text-white flex items-center gap-1.5">
               MovieDock
-              <span className="hidden xs:inline-block px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-full bg-[#E50925]/15 text-[#E50925] border border-[#E50925]/30">
+              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-full bg-[#E50925]/15 text-[#E50925] border border-[#E50925]/30">
                 {releaseData.version}
               </span>
             </span>
@@ -303,122 +321,67 @@ export default function App() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6 lg:gap-8">
-            <button 
-              onClick={() => navigateTo('home')} 
-              className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors ${currentPage === 'home' ? 'text-white' : 'text-[#A1A1AA] hover:text-white'}`}
-            >
-              {currentPage === 'home' && <span className="w-1.5 h-1.5 rounded-full bg-[#E50925]" />}
-              Home
+            <button onClick={() => navigateTo('home')} className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors ${currentPage === 'home' ? 'text-white' : 'text-[#A1A1AA] hover:text-white'}`}>
+              {currentPage === 'home' && <span className="w-1.5 h-1.5 rounded-full bg-[#E50925]" />} Home
             </button>
-            <button 
-              onClick={() => navigateTo('home', 'features')} 
-              className="text-xs font-semibold text-[#A1A1AA] hover:text-white transition-colors"
-            >
-              Features
-            </button>
-            <button 
-              onClick={() => navigateTo('home', 'screenshots')} 
-              className="text-xs font-semibold text-[#A1A1AA] hover:text-white transition-colors"
-            >
-              Screenshots
-            </button>
-            <button 
-              onClick={() => navigateTo('home', 'reviews')} 
-              className="text-xs font-semibold text-[#A1A1AA] hover:text-white transition-colors"
-            >
-              Reviews
-            </button>
-            <button 
-              onClick={() => navigateTo('creator')} 
-              className={`text-xs font-semibold transition-colors ${currentPage === 'creator' ? 'text-[#E50925]' : 'text-[#A1A1AA] hover:text-white'}`}
-            >
-              About Creator
-            </button>
-            <button 
-              onClick={() => navigateTo('privacy')} 
-              className={`text-xs font-semibold transition-colors ${currentPage === 'privacy' ? 'text-[#E50925]' : 'text-[#A1A1AA] hover:text-white'}`}
-            >
-              Privacy
-            </button>
+            <button onClick={() => navigateTo('home', 'features')} className="text-xs font-semibold text-[#A1A1AA] hover:text-white transition-colors">Features</button>
+            <button onClick={() => navigateTo('home', 'screenshots')} className="text-xs font-semibold text-[#A1A1AA] hover:text-white transition-colors">Screenshots</button>
+            <button onClick={() => navigateTo('home', 'reviews')} className="text-xs font-semibold text-[#A1A1AA] hover:text-white transition-colors">Reviews</button>
+            <button onClick={() => navigateTo('creator')} className={`text-xs font-semibold transition-colors ${currentPage === 'creator' ? 'text-[#E50925]' : 'text-[#A1A1AA] hover:text-white'}`}>About Creator</button>
+            <button onClick={() => navigateTo('privacy')} className={`text-xs font-semibold transition-colors ${currentPage === 'privacy' ? 'text-[#E50925]' : 'text-[#A1A1AA] hover:text-white'}`}>Privacy</button>
           </div>
 
-          {/* Right Action: Liquid Pill Button */}
-          <div className="flex items-center gap-2">
+          {/* Right Action */}
+          <div className="flex items-center gap-2 shrink-0">
             <button 
               onClick={handleDownload}
-              className="relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#E50925] via-rose-600 to-[#E50925] text-white px-5 py-2.5 text-xs font-extrabold shadow-[0_4px_20px_rgba(229,9,37,0.4)] hover:shadow-[0_6px_25px_rgba(229,9,37,0.6)] hover:scale-[1.03] active:scale-[0.98] transition-all"
+              className="relative overflow-hidden inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-gradient-to-r from-[#E50925] via-rose-600 to-[#E50925] text-white px-3.5 sm:px-5 py-2 sm:py-2.5 text-[11px] sm:text-xs font-extrabold shadow-[0_4px_20px_rgba(229,9,37,0.4)] hover:scale-[1.03] active:scale-[0.98] transition-all"
             >
               <div className="absolute inset-0 w-1/2 h-full bg-white/25 animate-liquid-sweep pointer-events-none" />
               <ArrowDownToLine className="w-3.5 h-3.5" />
-              <span>Download App</span>
+              <span className="whitespace-nowrap">Download App</span>
             </button>
 
-            {/* Mobile Hamburger */}
-            <button 
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#171717] border border-white/10 text-white hover:bg-[#1F1F23]"
-              aria-label="Toggle Navigation Menu"
-            >
+            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#171717] border border-white/10 text-white hover:bg-[#1F1F23]" aria-label="Menu">
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </nav>
 
-        {/* Mobile Dropdown Navigation */}
+        {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="pointer-events-auto md:hidden max-w-6xl mx-auto mt-2.5 rounded-2xl bg-[#111111]/98 backdrop-blur-2xl border border-white/10 p-4 flex flex-col gap-3 shadow-2xl animate-in fade-in slide-in-from-top-2">
+          <div className="pointer-events-auto md:hidden max-w-6xl mx-auto mt-2.5 rounded-2xl bg-[#111111]/98 backdrop-blur-2xl border border-white/10 p-4 flex flex-col gap-3 shadow-2xl">
             <div className="flex flex-col gap-1 text-sm font-semibold text-[#A1A1AA]">
-              <button onClick={() => navigateTo('home')} className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#171717] text-white text-left">
-                <span>Home</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E50925]" />
-              </button>
-              <button onClick={() => navigateTo('home', 'features')} className="px-3.5 py-2 rounded-xl text-left hover:bg-[#171717] hover:text-white transition-colors">
-                Features
-              </button>
-              <button onClick={() => navigateTo('home', 'screenshots')} className="px-3.5 py-2 rounded-xl text-left hover:bg-[#171717] hover:text-white transition-colors">
-                Screenshots
-              </button>
-              <button onClick={() => navigateTo('home', 'reviews')} className="px-3.5 py-2 rounded-xl text-left hover:bg-[#171717] hover:text-white transition-colors">
-                Reviews (70K+)
-              </button>
-              <button onClick={() => navigateTo('creator')} className="px-3.5 py-2 rounded-xl text-left hover:bg-[#171717] hover:text-white transition-colors">
-                Founder Story
-              </button>
-              <button onClick={() => navigateTo('privacy')} className="px-3.5 py-2 rounded-xl text-left hover:bg-[#171717] text-[#E50925] transition-colors">
-                Privacy Policy & 18+ Disclosure
-              </button>
+              <button onClick={() => navigateTo('home')} className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#171717] text-white text-left"><span>Home</span><span className="w-1.5 h-1.5 rounded-full bg-[#E50925]" /></button>
+              <button onClick={() => navigateTo('home', 'features')} className="px-3.5 py-2 rounded-xl text-left hover:bg-[#171717] hover:text-white transition-colors">Features</button>
+              <button onClick={() => navigateTo('home', 'screenshots')} className="px-3.5 py-2 rounded-xl text-left hover:bg-[#171717] hover:text-white transition-colors">Screenshots</button>
+              <button onClick={() => navigateTo('home', 'reviews')} className="px-3.5 py-2 rounded-xl text-left hover:bg-[#171717] hover:text-white transition-colors">Reviews (70K+)</button>
+              <button onClick={() => navigateTo('creator')} className="px-3.5 py-2 rounded-xl text-left hover:bg-[#171717] hover:text-white transition-colors">Founder Story</button>
+              <button onClick={() => navigateTo('privacy')} className="px-3.5 py-2 rounded-xl text-left hover:bg-[#171717] text-[#E50925] transition-colors">Privacy Policy & 18+ Disclosure</button>
             </div>
 
             <div className="pt-2 border-t border-white/10 flex flex-col gap-2">
-              <a 
-                href={WEB_APP_URL} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#171717] text-xs font-bold text-white border border-white/10"
-              >
+              <a href={WEB_APP_URL} target="_blank" rel="noopener noreferrer" className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#171717] text-xs font-bold text-white border border-white/10">
                 <span className="flex items-center gap-2"><Globe className="w-3.5 h-3.5 text-[#E50925]" /> Web Stream App</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-[#A1A1AA]" />
               </a>
-              <button 
-                onClick={handleDownload}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#E50925] text-white py-3 text-xs font-bold shadow-lg"
-              >
-                <ArrowDownToLine className="w-4 h-4" />
-                <span>Download APK ({releaseData.size})</span>
-              </button>
+              <a href={MICROSOFT_STORE_URL} target="_blank" rel="noopener noreferrer" className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#171717] text-xs font-bold text-white border border-white/10">
+                <span className="flex items-center gap-2"><Laptop className="w-3.5 h-3.5 text-sky-400" /> Microsoft Store (PC)</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#A1A1AA]" />
+              </a>
             </div>
           </div>
         )}
       </header>
 
       {/* ========================================================================= */}
-      {/* MAIN VIEW */}
+      {/* MAIN BODY */}
       {/* ========================================================================= */}
       <main className="flex-1 w-full max-w-[100vw] overflow-x-hidden">
         {currentPage === 'home' ? (
           <>
             {/* 2. HERO SECTION */}
-            <section id="home" className="relative pt-8 pb-16 sm:pt-14 sm:pb-24 lg:pt-20 lg:pb-28 overflow-hidden">
+            <section id="home" className="relative pt-24 sm:pt-32 pb-16 sm:pb-24 lg:pt-36 lg:pb-28 overflow-hidden">
               <div className="absolute inset-0 -z-10 pointer-events-none">
                 <div className="absolute inset-0 bg-gradient-to-b from-[#090909]/60 via-[#090909]/85 to-[#090909]" />
                 <div className="absolute top-1/4 right-1/4 w-80 sm:w-[480px] h-80 sm:h-[480px] rounded-full bg-[#E50925]/15 blur-[120px]" />
@@ -426,12 +389,12 @@ export default function App() {
               </div>
 
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
-                {/* Left Column: Copy & Liquid CTA */}
+                {/* Left Column */}
                 <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left gap-5 sm:gap-6">
                   
-                  {/* Luxury 70,000+ Metrics Status Pill */}
+                  {/* 70,000+ Luxury Metrics Status Pill */}
                   <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 rounded-full bg-[#141414]/90 backdrop-blur-2xl border border-white/10 px-4 py-2 shadow-xl">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-white">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold text-white">
                       <span className="relative flex h-2 w-2">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E50925] opacity-75"></span>
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-[#E50925]"></span>
@@ -439,12 +402,12 @@ export default function App() {
                       AVAILABLE FOR ANDROID
                     </span>
                     <span className="text-[#27272A]">•</span>
-                    <span className="inline-flex items-center gap-1 text-xs text-amber-400 font-bold">
+                    <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs text-amber-400 font-bold">
                       <Star className="w-3.5 h-3.5 fill-amber-400" /> 4.9 Rating
                     </span>
                     <span className="text-[#27272A] hidden xs:inline">•</span>
-                    <span className="inline-flex items-center gap-1 text-xs text-emerald-400 font-black">
-                      <Flame className="w-3.5 h-3.5 fill-emerald-500" /> 70,000+ Streamers
+                    <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs text-emerald-400 font-black">
+                      <Flame className="w-3.5 h-3.5 fill-emerald-500" /> {(liveDownloads / 1000).toFixed(1)}K+ Streamers
                     </span>
                   </div>
 
@@ -459,82 +422,71 @@ export default function App() {
                     Discover your entertainment experience with MovieDock. Explore 4K movies, multi-season TV series, anime, Korean and Turkish dramas through one beautifully engineered application.
                   </p>
 
-                  {/* 🌟 BIGGER LIQUID PILL DOWNLOAD BUTTON */}
-                  <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto pt-2">
-                    
+                  {/* 🌟 RESPONSIVE LIQUID BUTTONS ROW (FIXED MOBILE & DESKTOP SIZING) */}
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto pt-2">
                     <button
                       onClick={handleDownload}
-                      className="group relative overflow-hidden w-full sm:w-auto inline-flex items-center justify-center gap-3.5 rounded-full bg-gradient-to-r from-[#E50925] via-rose-600 to-[#E50925] text-white px-10 sm:px-12 py-4.5 sm:py-5 font-black text-base sm:text-lg tracking-tight shadow-[0_15px_40px_-5px_rgba(229,9,37,0.6)] hover:shadow-[0_20px_50px_rgba(229,9,37,0.8)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300"
+                      className="group relative overflow-hidden inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-4 sm:py-4.5 rounded-full bg-gradient-to-r from-[#E50925] via-rose-600 to-[#E50925] text-white font-black text-sm sm:text-base tracking-tight shadow-[0_15px_40px_-5px_rgba(229,9,37,0.6)] hover:shadow-[0_20px_50px_rgba(229,9,37,0.8)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300"
                     >
-                      {/* Fluid Liquid Sweep Effect */}
                       <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent animate-liquid-sweep pointer-events-none" />
-
-                      <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <ArrowDownToLine className="w-5 h-5 stroke-[2.5]" />
+                      <div className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0">
+                        <ArrowDownToLine className="w-4 h-4 stroke-[2.5]" />
                       </div>
-                      
-                      <span>Download MovieDock</span>
-
-                      <span className="text-xs uppercase font-mono px-2.5 py-1 rounded-full bg-black/40 border border-white/25">
+                      <span className="whitespace-nowrap">Download MovieDock</span>
+                      <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-black/40 border border-white/25 shrink-0">
                         {releaseData.version}
                       </span>
                     </button>
 
                     <button
                       onClick={() => navigateTo('home', 'features')}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#141414]/90 border border-white/15 text-white px-8 py-4.5 font-bold text-sm sm:text-base hover:bg-[#1F1F23] hover:border-white/30 transition-all"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#141414]/90 border border-white/15 text-white px-7 sm:px-8 py-4 sm:py-4.5 font-bold text-sm sm:text-base hover:bg-[#1F1F23] hover:border-white/30 transition-all whitespace-nowrap"
                     >
                       <span>Explore Features</span>
                     </button>
-
                   </div>
 
-                  <div className="flex items-center justify-center lg:justify-start gap-4 text-xs font-semibold text-[#A1A1AA] pt-1">
-                    <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-emerald-500" /> Free APK • {releaseData.size}</span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-emerald-500" /> No Subscription</span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-emerald-500" /> Dual Audio</span>
+                  {/* Quick Secondary Links (Windows & Web) */}
+                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
+                    <a href={MICROSOFT_STORE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#141414] border border-white/10 text-xs font-semibold text-white hover:border-sky-500/50 transition-colors">
+                      <Laptop className="w-3.5 h-3.5 text-sky-400" /> Windows PC Store <ArrowUpRight className="w-3 h-3 text-[#A1A1AA]" />
+                    </a>
+                    <a href={WEB_APP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#141414] border border-white/10 text-xs font-semibold text-white hover:border-[#E50925]/50 transition-colors">
+                      <Globe className="w-3.5 h-3.5 text-[#E50925]" /> Web Stream App <ArrowUpRight className="w-3 h-3 text-[#A1A1AA]" />
+                    </a>
+                    <button onClick={handleShare} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#141414] border border-white/10 text-xs font-semibold text-white hover:border-white/30 transition-colors">
+                      <Share2 className="w-3.5 h-3.5 text-emerald-400" /> Share
+                    </button>
                   </div>
 
                 </div>
 
-                {/* Right Column: Floating Smartphone Mockup (Uses public/images/hero-mockup.png) */}
+                {/* Right Column: Floating Smartphone Mockup */}
                 <div className="lg:col-span-5 flex justify-center">
                   <div className="relative w-full max-w-[280px] sm:max-w-[320px] animate-float-slow">
-                    {/* Radial Liquid Crimson Glow */}
                     <div className="absolute -inset-8 rounded-full bg-gradient-to-tr from-[#E50925]/30 to-rose-600/20 blur-3xl -z-10 pointer-events-none" />
-
-                    {/* Smartphone Bezel */}
                     <div className="rounded-[44px] bg-[#141414] border border-white/15 p-3 shadow-2xl backdrop-blur-xl">
                       <div className="rounded-[36px] bg-[#090909] border border-white/10 aspect-[9/19] flex flex-col items-center justify-between overflow-hidden relative shadow-inner">
                         <img 
                           src="/images/hero-mockup.png" 
                           alt="MovieDock Hero Screen Mockup" 
                           onError={(e) => {
-                            // High-quality animated fallback mockup if local image is pending
                             e.currentTarget.style.display = 'none';
-                            const fallback = document.getElementById('hero-fallback');
-                            if (fallback) fallback.style.display = 'flex';
+                            const fb = document.getElementById('hero-fb');
+                            if (fb) fb.style.display = 'flex';
                           }}
                           className="w-full h-full object-cover"
                         />
-
-                        {/* Interactive Animated Fallback Container */}
-                        <div id="hero-fallback" className="w-full h-full flex flex-col items-center justify-between p-5 text-center" style={{ display: 'none' }}>
+                        <div id="hero-fb" className="w-full h-full flex flex-col items-center justify-between p-5 text-center" style={{ display: 'none' }}>
                           <div className="w-20 h-4 rounded-full bg-[#171717] border border-white/10" />
                           <div className="flex flex-col items-center gap-3 my-auto">
-                            <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-[#E50925] to-rose-500 flex items-center justify-center shadow-lg shadow-[#E50925]/40 p-2">
-                              <img src="/images/app-icon.png" alt="Logo" className="w-full h-full object-contain rounded-2xl" onError={(e) => e.currentTarget.style.display = 'none'} />
+                            <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-[#E50925] to-rose-500 flex items-center justify-center shadow-lg p-2">
+                              <img src="/images/app-icon.png" alt="Logo" className="w-full h-full object-contain rounded-2xl" />
                             </div>
                             <h3 className="font-['Manrope'] font-bold text-base text-white">MovieDock PRO</h3>
-                            <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
-                              4K HDR Engine Active
-                            </span>
                           </div>
                           <div className="w-24 h-1 rounded-full bg-white/20" />
                         </div>
-
                       </div>
                     </div>
                   </div>
@@ -542,11 +494,9 @@ export default function App() {
               </div>
             </section>
 
-            {/* 3. APP SHOWCASE / SCREENSHOTS SECTION */}
+            {/* 3. APP SHOWCASE / SCREENSHOTS SECTION (AUTO-SCROLL ENABLED) */}
             <section id="screenshots" className="py-16 sm:py-24 bg-[#111111] border-y border-white/10">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-10">
-                
-                {/* Header & Controls */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                   <div className="flex flex-col gap-2 max-w-2xl text-left">
                     <div className="inline-flex items-center gap-2">
@@ -561,55 +511,40 @@ export default function App() {
                     </p>
                   </div>
 
-                  {/* Carousel Controls */}
                   <div className="flex items-center gap-3 self-start md:self-auto">
-                    <button 
-                      onClick={() => scrollGallery('left')}
-                      className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#171717] border border-white/10 text-white hover:bg-[#1F1F23] hover:border-[#E50925] transition-all"
-                      aria-label="Previous Screenshot"
-                    >
+                    <button onClick={() => scrollGallery('left')} className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#171717] border border-white/10 text-white hover:bg-[#1F1F23] hover:border-[#E50925] transition-all" aria-label="Previous">
                       <ChevronLeft className="w-5 h-5" />
                     </button>
-                    <button 
-                      onClick={() => scrollGallery('right')}
-                      className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#171717] border border-white/10 text-white hover:bg-[#1F1F23] hover:border-[#E50925] transition-all"
-                      aria-label="Next Screenshot"
-                    >
+                    <button onClick={() => scrollGallery('right')} className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#171717] border border-white/10 text-white hover:bg-[#1F1F23] hover:border-[#E50925] transition-all" aria-label="Next">
                       <ChevronRight className="w-5 h-5" />
                     </button>
                   </div>
                 </div>
 
-                {/* Horizontal Touch Snap Gallery */}
-                <div 
-                  ref={galleryRef}
-                  className="flex gap-5 sm:gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-4"
-                >
+                {/* Horizontal Touch + Auto-Scroll Gallery */}
+                <div ref={galleryRef} className="flex gap-5 sm:gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-4">
                   {screenshots.map((s, idx) => (
-                    <article 
-                      key={idx}
-                      className="snap-center shrink-0 w-[240px] sm:w-[275px] flex flex-col gap-3.5 text-left group"
-                    >
+                    <article key={idx} className="snap-center shrink-0 w-[240px] sm:w-[275px] flex flex-col gap-3.5 text-left group">
                       <div className="rounded-[36px] bg-[#090909] border border-white/10 p-2.5 shadow-xl transition-all duration-300 group-hover:-translate-y-1.5 group-hover:border-[#E50925]/50 group-hover:shadow-[0_15px_30px_rgba(229,9,37,0.2)]">
                         <div className="rounded-[28px] bg-[#141414] border border-white/5 aspect-[9/18] flex flex-col items-center justify-between overflow-hidden relative">
                           <img 
                             src={s.img} 
                             alt={s.title}
                             onError={(e) => {
+                              // Check secondary fallback path (useful for screen-player.png if inside public/)
+                              if (s.fallbackImg && !e.currentTarget.dataset.triedFallback) {
+                                e.currentTarget.dataset.triedFallback = 'true';
+                                e.currentTarget.src = s.fallbackImg;
+                                return;
+                              }
                               e.currentTarget.style.display = 'none';
-                              const fallback = document.getElementById(`gallery-fallback-${idx}`);
-                              if (fallback) fallback.style.display = 'flex';
+                              const fb = document.getElementById(`gallery-fb-${idx}`);
+                              if (fb) fb.style.display = 'flex';
                             }}
                             className="w-full h-full object-cover"
                           />
-                          <div 
-                            id={`gallery-fallback-${idx}`}
-                            className="w-full h-full flex flex-col items-center justify-between p-4 text-center bg-gradient-to-b from-[#141414] to-[#090909]"
-                            style={{ display: 'none' }}
-                          >
-                            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-[#E50925]/20 text-[#E50925]">
-                              {s.tag}
-                            </span>
+                          <div id={`gallery-fb-${idx}`} className="w-full h-full flex flex-col items-center justify-between p-4 text-center bg-gradient-to-b from-[#141414] to-[#090909]" style={{ display: 'none' }}>
+                            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-[#E50925]/20 text-[#E50925]">{s.tag}</span>
                             <div className="flex flex-col items-center gap-2">
                               <Film className="w-8 h-8 text-[#E50925]" />
                               <span className="font-['Manrope'] font-bold text-sm text-white">{s.title}</span>
@@ -627,11 +562,10 @@ export default function App() {
                     </article>
                   ))}
                 </div>
-
               </div>
             </section>
 
-            {/* 4. FEATURES BENTO GRID SECTION */}
+            {/* 4. FULL FEATURES BENTO GRID */}
             <section id="features" className="py-16 sm:py-24">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-10">
                 <div className="flex flex-col gap-2 max-w-2xl text-left">
@@ -644,10 +578,9 @@ export default function App() {
                   </h2>
                 </div>
 
-                {/* Bento Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch text-left">
                   
-                  {/* Card 01: Movies (Col 7) */}
+                  {/* Card 01: Movies */}
                   <article className="lg:col-span-7 rounded-3xl bg-[#141414] border border-white/10 p-6 sm:p-8 flex flex-col justify-between gap-6 hover:-translate-y-1 transition-transform">
                     <header className="flex items-start justify-between gap-4">
                       <div className="flex flex-col gap-1">
@@ -666,15 +599,13 @@ export default function App() {
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {['Action', 'Drama', 'Sci-Fi', 'Thriller', 'Animation', 'Horror'].map((g, i) => (
-                          <span key={i} className="rounded-full bg-[#090909] border border-white/10 px-3 py-1 text-xs font-semibold text-[#A1A1AA]">
-                            {g}
-                          </span>
+                          <span key={i} className="rounded-full bg-[#090909] border border-white/10 px-3 py-1 text-xs font-semibold text-[#A1A1AA]">{g}</span>
                         ))}
                       </div>
                     </div>
                   </article>
 
-                  {/* Card 02: TV Series (Col 5) */}
+                  {/* Card 02: TV Series */}
                   <article className="lg:col-span-5 rounded-3xl bg-[#141414] border border-white/10 p-6 sm:p-8 flex flex-col justify-between gap-6 hover:-translate-y-1 transition-transform">
                     <header className="flex items-start justify-between gap-4">
                       <div className="flex flex-col gap-1">
@@ -692,7 +623,7 @@ export default function App() {
                     </p>
                   </article>
 
-                  {/* Card 03: Hardware Acceleration (Col 4) */}
+                  {/* Card 03: Native MPV Engine */}
                   <article className="lg:col-span-4 rounded-3xl bg-[#141414] border border-white/10 p-6 flex flex-col justify-between gap-5 hover:-translate-y-1 transition-transform">
                     <header className="flex items-start justify-between gap-3">
                       <div>
@@ -706,7 +637,7 @@ export default function App() {
                     </p>
                   </article>
 
-                  {/* Card 04: Multi-Language & Audio (Col 4) */}
+                  {/* Card 04: Dual-Audio Dubbing */}
                   <article className="lg:col-span-4 rounded-3xl bg-[#141414] border border-white/10 p-6 flex flex-col justify-between gap-5 hover:-translate-y-1 transition-transform">
                     <header className="flex items-start justify-between gap-3">
                       <div>
@@ -720,7 +651,7 @@ export default function App() {
                     </p>
                   </article>
 
-                  {/* Card 05: Offline Downloads (Col 4) */}
+                  {/* Card 05: Direct Storage Saves */}
                   <article className="lg:col-span-4 rounded-3xl bg-[#141414] border border-white/10 p-6 flex flex-col justify-between gap-5 hover:-translate-y-1 transition-transform">
                     <header className="flex items-start justify-between gap-3">
                       <div>
@@ -734,7 +665,7 @@ export default function App() {
                     </p>
                   </article>
 
-                  {/* Card 06: Quality Selector (Full Width Col 12) */}
+                  {/* Card 06: Dynamic Quality Switcher */}
                   <article className="md:col-span-2 lg:col-span-12 rounded-3xl bg-[#141414] border border-white/10 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:-translate-y-1 transition-transform">
                     <div className="flex flex-col gap-1.5 max-w-2xl">
                       <span className="text-xs font-bold uppercase text-[#A1A1AA]">Quality Controls</span>
@@ -755,10 +686,10 @@ export default function App() {
               </div>
             </section>
 
-            {/* 🌟 5. CINEMATIC ENTERTAINMENT SECTION (NEVER EMPTY / ANIMATED POSTERS) */}
+            {/* 5. CINEMATIC CATEGORIES (LIVE ANIMATED POSTERS) */}
             <section className="py-16 sm:py-24 bg-[#111111] border-y border-white/10">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-10">
-                <div className="flex flex-col gap-2 max-w-2xl text-left">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-10 text-left">
+                <div className="flex flex-col gap-2 max-w-2xl">
                   <div className="inline-flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#E50925]" />
                     <span className="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">Curated Categories</span>
@@ -768,97 +699,56 @@ export default function App() {
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch text-left">
-                  
-                  {/* Category 1: Feature Movies */}
-                  <article className="group relative rounded-3xl overflow-hidden border border-white/10 bg-[#141414] min-h-[380px] sm:min-h-[420px] flex flex-col justify-end p-6 sm:p-7 shadow-2xl">
-                    <img 
-                      src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=800&q=80" 
-                      alt="Cinema Movies 4K"
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-60"
-                    />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+                  <article className="group relative rounded-3xl overflow-hidden border border-white/10 bg-[#141414] min-h-[385px] flex flex-col justify-end p-6 sm:p-7 shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=800&q=80" alt="Cinema Movies 4K" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-60" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#090909] via-[#090909]/75 to-transparent z-10" />
-                    
                     <div className="relative z-20 flex flex-col gap-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-1 rounded-full bg-[#E50925] text-white text-[10px] font-black uppercase tracking-wider">
-                          4K ULTRA HDR
-                        </span>
-                        <span className="text-[11px] font-bold text-amber-400 flex items-center gap-1">
-                          <Star className="w-3 h-3 fill-amber-400" /> 8.9 IMDb
-                        </span>
+                        <span className="px-2.5 py-1 rounded-full bg-[#E50925] text-white text-[10px] font-black uppercase tracking-wider">4K ULTRA HDR</span>
+                        <span className="text-[11px] font-bold text-amber-400 flex items-center gap-1"><Star className="w-3 h-3 fill-amber-400" /> 8.9 IMDb</span>
                       </div>
                       <h3 className="font-['Manrope'] font-bold text-2xl text-white">Hollywood & Bollywood Cinema</h3>
-                      <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
-                        Top action thrillers, sci-fi masterpieces, and comedy films with real-time multi-dubbing audio.
-                      </p>
+                      <p className="text-xs sm:text-sm text-[#A1A1AA]">Top action thrillers, sci-fi masterpieces, and comedy films with real-time multi-dubbing.</p>
                     </div>
                   </article>
 
-                  {/* Category 2: TV Series & K-Drama */}
-                  <article className="group relative rounded-3xl overflow-hidden border border-white/10 bg-[#141414] min-h-[380px] sm:min-h-[420px] flex flex-col justify-end p-6 sm:p-7 shadow-2xl">
-                    <img 
-                      src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80" 
-                      alt="Korean Dramas & Series"
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-60"
-                    />
+                  <article className="group relative rounded-3xl overflow-hidden border border-white/10 bg-[#141414] min-h-[385px] flex flex-col justify-end p-6 sm:p-7 shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80" alt="Korean Dramas" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-60" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#090909] via-[#090909]/75 to-transparent z-10" />
-                    
                     <div className="relative z-20 flex flex-col gap-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider">
-                          K-DRAMA & OTT
-                        </span>
-                        <span className="text-[11px] font-bold text-sky-400 flex items-center gap-1">
-                          <Sparkles className="w-3 h-3" /> All Seasons
-                        </span>
+                        <span className="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider">K-DRAMA & OTT</span>
+                        <span className="text-[11px] font-bold text-sky-400 flex items-center gap-1"><Sparkles className="w-3 h-3" /> All Seasons</span>
                       </div>
                       <h3 className="font-['Manrope'] font-bold text-2xl text-white">Turkish & Korean Drama Series</h3>
-                      <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
-                        Follow historical epics, modern romantic dramas, and top trending mystery web series.
-                      </p>
+                      <p className="text-xs sm:text-sm text-[#A1A1AA]">Follow historical epics, modern romantic dramas, and top trending mystery web series.</p>
                     </div>
                   </article>
 
-                  {/* Category 3: Anime Dub & Sub */}
-                  <article className="group relative rounded-3xl overflow-hidden border border-white/10 bg-[#141414] min-h-[380px] sm:min-h-[420px] flex flex-col justify-end p-6 sm:p-7 shadow-2xl">
-                    <img 
-                      src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80" 
-                      alt="Anime Streaming"
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-60"
-                    />
+                  <article className="group relative rounded-3xl overflow-hidden border border-white/10 bg-[#141414] min-h-[385px] flex flex-col justify-end p-6 sm:p-7 shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80" alt="Anime Hub" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-60" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#090909] via-[#090909]/75 to-transparent z-10" />
-                    
                     <div className="relative z-20 flex flex-col gap-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider">
-                          ANIME 60 FPS
-                        </span>
-                        <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
-                          <Volume2 className="w-3 h-3" /> Dual Dub
-                        </span>
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider">ANIME 60 FPS</span>
+                        <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1"><Volume2 className="w-3 h-3" /> Dual Dub</span>
                       </div>
                       <h3 className="font-['Manrope'] font-bold text-2xl text-white">Shonen & Anime Hub</h3>
-                      <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
-                        Stream classic and currently airing anime in high bitrates with crystal-clear dual audio channels.
-                      </p>
+                      <p className="text-xs sm:text-sm text-[#A1A1AA]">Stream classic and currently airing anime in high bitrates with crystal-clear dual audio.</p>
                     </div>
                   </article>
-
                 </div>
-
               </div>
             </section>
 
-            {/* 6. DOWNLOAD SECTION — CONVERSION AREA */}
+            {/* 6. DOWNLOAD CONVERSION SECTION */}
             <section id="download" className="py-16 sm:py-24 relative overflow-hidden">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="rounded-[40px] bg-[#141414] border border-white/15 p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12 relative overflow-hidden text-left shadow-2xl">
                   
-                  {/* Subtle Glow */}
                   <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-[#E50925]/20 blur-3xl pointer-events-none" />
 
-                  {/* Left Column: CTA & Metadata */}
                   <div className="lg:col-span-7 flex flex-col items-start gap-6 relative z-10">
                     <div className="inline-flex items-center gap-2 rounded-full bg-[#1F1F23] border border-white/10 px-4 py-2 text-xs font-bold text-[#A1A1AA]">
                       <Smartphone className="w-4 h-4 text-[#E50925]" />
@@ -873,33 +763,29 @@ export default function App() {
                       Download the official MovieDock APK directly onto your Android device or Smart TV. Safe, fast, and verified clean with direct mirror backup.
                     </p>
 
-                    {/* BIGGER LIQUID PILL DOWNLOAD BUTTON */}
-                    <div className="flex flex-wrap items-center gap-4 pt-1 w-full sm:w-auto">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 w-full sm:w-auto">
                       <button
                         onClick={handleDownload}
                         disabled={isDownloading}
-                        className="group relative overflow-hidden inline-flex items-center justify-center gap-3.5 w-full sm:w-auto px-10 sm:px-12 py-4.5 sm:py-5 rounded-full bg-gradient-to-r from-[#E50925] via-rose-600 to-[#E50925] text-white font-black text-base sm:text-lg tracking-tight shadow-[0_15px_40px_-5px_rgba(229,9,37,0.6)] hover:shadow-[0_20px_50px_rgba(229,9,37,0.8)] hover:scale-[1.03] active:scale-[0.98] transition-all"
+                        className="group relative overflow-hidden inline-flex items-center justify-center gap-3 px-8 sm:px-12 py-4.5 sm:py-5 rounded-full bg-gradient-to-r from-[#E50925] via-rose-600 to-[#E50925] text-white font-black text-sm sm:text-base tracking-tight shadow-[0_15px_40px_-5px_rgba(229,9,37,0.6)] hover:scale-[1.03] active:scale-[0.98] transition-all"
                       >
-                        <div className="absolute inset-0 w-1/2 h-full bg-white/25 animate-liquid-sweep pointer-events-none" />
-                        <ArrowDownToLine className={`w-6 h-6 ${isDownloading ? 'animate-bounce' : ''}`} />
-                        <span>{isDownloading ? 'Starting Download...' : 'Download for Android'}</span>
-                        <span className="text-xs uppercase font-mono px-2.5 py-1 rounded-full bg-black/40 border border-white/20">
-                          {releaseData.size}
-                        </span>
+                        <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent animate-liquid-sweep pointer-events-none" />
+                        <ArrowDownToLine className={`w-5 h-5 ${isDownloading ? 'animate-bounce' : ''}`} />
+                        <span className="whitespace-nowrap">{isDownloading ? 'Starting Download...' : 'Download for Android'}</span>
+                        <span className="text-xs uppercase font-mono px-2 py-0.5 rounded-full bg-black/40 border border-white/20 shrink-0">{releaseData.size}</span>
                       </button>
 
                       <button
                         onClick={() => setInstallGuideOpen(!installGuideOpen)}
-                        className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-4.5 rounded-full bg-[#1F1F23] border border-white/10 text-white font-bold text-sm hover:bg-[#27272A] transition-colors"
+                        className="inline-flex items-center justify-center gap-2 px-7 py-4.5 rounded-full bg-[#1F1F23] border border-white/10 text-white font-bold text-sm hover:bg-[#27272A] transition-colors whitespace-nowrap"
                       >
                         <span>Installation Guide</span>
                         <ChevronDown className={`w-4 h-4 transition-transform ${installGuideOpen ? 'rotate-180 text-[#E50925]' : ''}`} />
                       </button>
                     </div>
 
-                    {/* Collapsible Installation Guide Panel */}
                     {installGuideOpen && (
-                      <div className="w-full rounded-2xl bg-[#171717] border border-white/10 p-5 flex flex-col gap-3 animate-in fade-in duration-200">
+                      <div className="w-full rounded-2xl bg-[#171717] border border-white/10 p-5 flex flex-col gap-3">
                         <h3 className="font-['Manrope'] font-bold text-sm text-white">How to Install MovieDock APK on Android & TV:</h3>
                         <ol className="flex flex-col gap-2 text-xs text-[#A1A1AA] list-decimal list-inside leading-relaxed">
                           <li>Tap <strong>Download for Android</strong> above to save the package to your storage.</li>
@@ -910,45 +796,22 @@ export default function App() {
                       </div>
                     )}
 
-                    {/* Metadata Table Card */}
                     <div className="w-full rounded-2xl bg-[#171717] border border-white/10 p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 mt-1">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-[11px] text-[#A1A1AA] font-medium">Latest Version</span>
-                        <span className="font-mono text-xs font-bold text-white">{releaseData.version}</span>
-                      </div>
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-[11px] text-[#A1A1AA] font-medium">Package Size</span>
-                        <span className="font-mono text-xs font-bold text-white">{releaseData.size}</span>
-                      </div>
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-[11px] text-[#A1A1AA] font-medium">Compatibility</span>
-                        <span className="font-mono text-xs font-bold text-white">{releaseData.androidMin}</span>
-                      </div>
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-[11px] text-[#A1A1AA] font-medium">Build Date</span>
-                        <span className="font-mono text-xs font-bold text-white">{releaseData.date}</span>
-                      </div>
+                      <div className="flex flex-col gap-0.5"><span className="text-[11px] text-[#A1A1AA] font-medium">Latest Version</span><span className="font-mono text-xs font-bold text-white">{releaseData.version}</span></div>
+                      <div className="flex flex-col gap-0.5"><span className="text-[11px] text-[#A1A1AA] font-medium">Package Size</span><span className="font-mono text-xs font-bold text-white">{releaseData.size}</span></div>
+                      <div className="flex flex-col gap-0.5"><span className="text-[11px] text-[#A1A1AA] font-medium">Compatibility</span><span className="font-mono text-xs font-bold text-white">{releaseData.androidMin}</span></div>
+                      <div className="flex flex-col gap-0.5"><span className="text-[11px] text-[#A1A1AA] font-medium">Build Date</span><span className="font-mono text-xs font-bold text-white">{releaseData.date}</span></div>
                     </div>
-
                   </div>
 
-                  {/* Right Column: "READY FOR ANDROID" MOCKUP USING OFFICIAL LOGO */}
+                  {/* Right Column: Official Logo Mockup + QR Badge */}
                   <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-center justify-center gap-5 relative z-10">
-                    
-                    <div className="w-56 sm:w-64 rounded-[40px] bg-[#090909] border border-white/15 p-4 shadow-2xl relative overflow-hidden group">
+                    <div className="w-56 sm:w-64 rounded-[40px] bg-[#090909] border border-white/15 p-4 shadow-2xl relative overflow-hidden">
                       <div className="absolute inset-0 bg-gradient-to-tr from-[#E50925]/20 to-transparent pointer-events-none" />
-                      
                       <div className="rounded-[32px] bg-[#171717] border border-white/10 aspect-[9/15] flex flex-col items-center justify-center p-6 text-center gap-4">
-                        {/* Official Logo in Glowing Frame */}
                         <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-[#E50925] to-rose-600 p-1 shadow-xl shadow-[#E50925]/40 animate-pulse">
-                          <img 
-                            src="/images/app-icon.png" 
-                            alt="MovieDock Official App Logo" 
-                            className="w-full h-full object-contain rounded-2xl bg-black p-1"
-                            onError={(e) => e.currentTarget.style.display = 'none'}
-                          />
+                          <img src="/images/app-icon.png" alt="Official Logo" className="w-full h-full object-contain rounded-2xl bg-black p-1" />
                         </div>
-                        
                         <div className="flex flex-col">
                           <span className="font-['Manrope'] font-bold text-base text-white">Ready for Android</span>
                           <span className="text-xs text-[#E50925] font-semibold mt-0.5">{releaseData.version} Official</span>
@@ -966,14 +829,12 @@ export default function App() {
                         <span className="text-xs text-[#A1A1AA]">Direct mobile APK access</span>
                       </div>
                     </div>
-
                   </div>
-
                 </div>
               </div>
             </section>
 
-            {/* 7. USER REVIEWS AND COMMUNITY */}
+            {/* 7. USER REVIEWS & COMMUNITY */}
             <section id="reviews" className="py-16 sm:py-24 bg-[#111111] border-y border-white/10">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-10">
                 <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 text-left">
@@ -982,69 +843,32 @@ export default function App() {
                       <span className="w-1.5 h-1.5 rounded-full bg-[#E50925]" />
                       <span className="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">Community Feedback</span>
                     </div>
-                    <h2 className="font-['Manrope'] text-2xl sm:text-4xl font-bold text-white tracking-tight">
-                      Loved by 70,000+ Streamers
-                    </h2>
-                    <p className="text-sm sm:text-base text-[#A1A1AA]">
-                      Verified impressions from Android, Windows PC, and Android TV users worldwide.
-                    </p>
+                    <h2 className="font-['Manrope'] text-2xl sm:text-4xl font-bold text-white tracking-tight">Loved by 70,000+ Streamers</h2>
+                    <p className="text-sm sm:text-base text-[#A1A1AA]">Verified impressions from Android, Windows PC, and Android TV users worldwide.</p>
                   </div>
 
-                  {/* Live Stats Box */}
                   <div className="grid grid-cols-3 gap-4 sm:gap-6 rounded-2xl bg-[#171717] border border-white/10 p-4 sm:p-5">
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-['Manrope'] text-lg sm:text-xl font-extrabold text-white">70,000+</span>
-                      <span className="text-[11px] text-[#A1A1AA]">Total Downloads</span>
-                    </div>
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-['Manrope'] text-lg sm:text-xl font-extrabold text-amber-400">4.9 / 5</span>
-                      <span className="text-[11px] text-[#A1A1AA]">User Rating</span>
-                    </div>
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-['Manrope'] text-lg sm:text-xl font-extrabold text-emerald-400">100%</span>
-                      <span className="text-[11px] text-[#A1A1AA]">Clean & Safe</span>
-                    </div>
+                    <div className="flex flex-col gap-0.5"><span className="font-['Manrope'] text-lg sm:text-xl font-extrabold text-white">70,000+</span><span className="text-[11px] text-[#A1A1AA]">Downloads</span></div>
+                    <div className="flex flex-col gap-0.5"><span className="font-['Manrope'] text-lg sm:text-xl font-extrabold text-amber-400">4.9 / 5</span><span className="text-[11px] text-[#A1A1AA]">Rating</span></div>
+                    <div className="flex flex-col gap-0.5"><span className="font-['Manrope'] text-lg sm:text-xl font-extrabold text-emerald-400">100%</span><span className="text-[11px] text-[#A1A1AA]">Verified Safe</span></div>
                   </div>
                 </div>
 
-                {/* Reviews Cards Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch text-left">
                   {[
-                    {
-                      name: "Ayesha Malik",
-                      role: "Kdrama & Anime Enthusiast",
-                      location: "Lahore, Pakistan",
-                      text: "MovieDock is literally heaven for Kdrama lovers! No intrusive ads, dual subtitles work seamlessly, and downloading full seasons takes minutes."
-                    },
-                    {
-                      name: "Zainab Fatima",
-                      role: "Film Student & Cinephile",
-                      location: "Karachi, Pakistan",
-                      text: "The MPV native video engine is unbelievable. Even on my mid-range tablet, 4K HDR 60fps streams without any stuttering or overheating."
-                    },
-                    {
-                      name: "Alizeh Tariq",
-                      role: "Android TV & FireStick Streamer",
-                      location: "Islamabad, Pakistan",
-                      text: "Installed MovieDock on my living room Android TV with the remote controller mode. The UI looks super clean, smooth, and feels just like an official Apple TV."
-                    }
+                    { name: "Ayesha Malik", role: "Kdrama & Anime Enthusiast", location: "Lahore, PK", text: "MovieDock is literally heaven for Kdrama lovers! No intrusive ads, dual subtitles work seamlessly, and downloading full seasons takes minutes." },
+                    { name: "Zainab Fatima", role: "Film Student & Cinephile", location: "Karachi, PK", text: "The MPV native video engine is unbelievable. Even on my mid-range tablet, 4K HDR 60fps streams without any stuttering or overheating." },
+                    { name: "Alizeh Tariq", role: "Android TV & FireStick User", location: "Islamabad, PK", text: "Installed MovieDock on my living room Android TV with the remote controller mode. The UI looks super clean, smooth, and feels just like Apple TV." }
                   ].map((rev, idx) => (
                     <article key={idx} className="rounded-3xl bg-[#141414] border border-white/10 p-6 flex flex-col justify-between gap-6 hover:border-[#E50925]/40 transition-colors shadow-lg">
                       <div className="flex flex-col gap-3.5">
                         <div className="flex items-center gap-1 text-amber-400">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="w-4 h-4 fill-amber-400 stroke-none" />
-                          ))}
+                          {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-amber-400 stroke-none" />)}
                         </div>
-                        <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed italic">
-                          "{rev.text}"
-                        </p>
+                        <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed italic">"{rev.text}"</p>
                       </div>
-
                       <footer className="flex items-center gap-3 pt-4 border-t border-white/10">
-                        <div className="w-10 h-10 rounded-full bg-[#1F1F23] border border-white/10 flex items-center justify-center text-white shrink-0 font-bold text-xs">
-                          {rev.name[0]}
-                        </div>
+                        <div className="w-10 h-10 rounded-full bg-[#1F1F23] border border-white/10 flex items-center justify-center text-white shrink-0 font-bold text-xs">{rev.name[0]}</div>
                         <div className="flex flex-col">
                           <span className="font-['Manrope'] font-bold text-sm text-white">{rev.name}</span>
                           <span className="text-[11px] text-[#A1A1AA]">{rev.role} • {rev.location}</span>
@@ -1053,77 +877,44 @@ export default function App() {
                     </article>
                   ))}
                 </div>
-
               </div>
             </section>
 
-            {/* 8. FOUNDER AND DEVELOPER STORY (USES salman-khan-founder.jpg) */}
+            {/* 8. FOUNDER & DEVELOPER STORY */}
             <section id="about" className="py-16 sm:py-24">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12 text-left">
-                
-                {/* Left: Real Founder Photo Box */}
                 <div className="lg:col-span-5 flex justify-center">
                   <div className="w-full max-w-sm rounded-[40px] bg-[#141414] border border-white/15 p-4 shadow-2xl relative group">
-                    <div className="rounded-[32px] bg-[#111111] border border-white/10 aspect-[4/5] flex flex-col items-center justify-between p-6 text-center overflow-hidden relative">
-                      
-                      {/* Real Founder Picture */}
+                    <div className="rounded-[32px] bg-[#111111] border border-white/10 aspect-[4/5] flex flex-col items-center justify-between p-4 text-center overflow-hidden relative">
                       {!founderImgError ? (
-                        <img 
-                          src="/images/salman-khan-founder.jpg" 
-                          alt="Salman Khan Orakzai - Founder MovieDock" 
-                          onError={() => setFounderImgError(true)}
-                          className="w-full h-full object-cover rounded-2xl"
-                        />
+                        <img src="/images/salman-khan-founder.jpg" alt="Salman Khan Orakzai - Founder" onError={() => setFounderImgError(true)} className="w-full h-full object-cover rounded-2xl" />
                       ) : (
                         <div className="flex flex-col items-center justify-center gap-4 my-auto">
-                          <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-[#E50925] to-rose-600 flex items-center justify-center text-white text-3xl font-black shadow-xl shadow-[#E50925]/40">
-                            SK
-                          </div>
-                          <div>
-                            <h3 className="font-['Manrope'] font-bold text-lg sm:text-xl text-white">Salman Khan Orakzai</h3>
-                            <p className="text-xs text-[#E50925] font-semibold mt-1">Founder & Lead Software Architect</p>
-                          </div>
+                          <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-[#E50925] to-rose-600 flex items-center justify-center text-white text-3xl font-black shadow-xl">SK</div>
+                          <h3 className="font-['Manrope'] font-bold text-lg text-white">Salman Khan Orakzai</h3>
                         </div>
                       )}
-
                       <div className="w-full pt-3 mt-auto">
-                        <span className="text-[10px] font-mono text-[#A1A1AA] block bg-black/60 py-1.5 rounded-full border border-white/10">
-                          Bagan, Kurram Agency • Pakistan
-                        </span>
+                        <span className="text-[10px] font-mono text-[#A1A1AA] block bg-black/60 py-1.5 rounded-full border border-white/10">Bagan, Kurram Agency • Pakistan</span>
                       </div>
-
                     </div>
                   </div>
                 </div>
 
-                {/* Right: Editorial Story */}
                 <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6">
                   <div className="inline-flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#E50925]" />
                     <span className="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">The Story</span>
                   </div>
-
-                  <h2 className="font-['Manrope'] text-2xl sm:text-4xl font-bold text-white tracking-tight">
-                    Built With Passion. Created for Entertainment.
-                  </h2>
-
+                  <h2 className="font-['Manrope'] text-2xl sm:text-4xl font-bold text-white tracking-tight">Built With Passion. Created for Entertainment.</h2>
                   <p className="text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
                     From the mountains of <strong>Bagan, Kurram Agency</strong>, Salman Khan Orakzai built MovieDock with a single vision: to bring cinematic 4K streaming and direct offline media access together into one unified, modern platform. Combining his athletic discipline as a former <strong>Pakistan Under-19 Basketball Athlete</strong> with relentless full-stack software craftsmanship.
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-                    <div className="rounded-2xl bg-[#141414] border border-white/10 p-4 flex flex-col gap-1">
-                      <span className="font-mono text-xs text-[#E50925]">Phase 01</span>
-                      <span className="font-['Manrope'] text-sm font-bold text-white">Concept & Vision</span>
-                    </div>
-                    <div className="rounded-2xl bg-[#141414] border border-white/10 p-4 flex flex-col gap-1">
-                      <span className="font-mono text-xs text-sky-400">Phase 02</span>
-                      <span className="font-['Manrope'] text-sm font-bold text-white">MPV 4K Engine</span>
-                    </div>
-                    <div className="rounded-2xl bg-[#141414] border border-white/10 p-4 flex flex-col gap-1">
-                      <span className="font-mono text-xs text-emerald-400">Phase 03</span>
-                      <span className="font-['Manrope'] text-sm font-bold text-white">70K+ Community</span>
-                    </div>
+                    <div className="rounded-2xl bg-[#141414] border border-white/10 p-4 flex flex-col gap-1"><span className="font-mono text-xs text-[#E50925]">Phase 01</span><span className="font-['Manrope'] text-sm font-bold text-white">Concept & Vision</span></div>
+                    <div className="rounded-2xl bg-[#141414] border border-white/10 p-4 flex flex-col gap-1"><span className="font-mono text-xs text-sky-400">Phase 02</span><span className="font-['Manrope'] text-sm font-bold text-white">MPV 4K Engine</span></div>
+                    <div className="rounded-2xl bg-[#141414] border border-white/10 p-4 flex flex-col gap-1"><span className="font-mono text-xs text-emerald-400">Phase 03</span><span className="font-['Manrope'] text-sm font-bold text-white">70K+ Community</span></div>
                   </div>
 
                   <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
@@ -1132,17 +923,11 @@ export default function App() {
                       <span className="text-xs text-[#A1A1AA]">Founder & Developer of MovieDock</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <a href={`mailto:${OFFICIAL_EMAIL}`} className="p-2.5 rounded-full bg-[#141414] border border-white/10 text-white hover:text-[#E50925] transition-colors" title="Email Developer">
-                        <Mail className="w-4 h-4" />
-                      </a>
-                      <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="p-2.5 rounded-full bg-[#141414] border border-white/10 text-white hover:text-[#E50925] transition-colors" title="Official TikTok">
-                        <ArrowUpRight className="w-4 h-4" />
-                      </a>
+                      <a href={`mailto:${OFFICIAL_EMAIL}`} className="p-2.5 rounded-full bg-[#141414] border border-white/10 text-white hover:text-[#E50925] transition-colors"><Mail className="w-4 h-4" /></a>
+                      <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="p-2.5 rounded-full bg-[#141414] border border-white/10 text-white hover:text-[#E50925] transition-colors"><ArrowUpRight className="w-4 h-4" /></a>
                     </div>
                   </div>
-
                 </div>
-
               </div>
             </section>
 
@@ -1154,28 +939,18 @@ export default function App() {
                     <span className="w-1.5 h-1.5 rounded-full bg-[#E50925]" />
                     <span className="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">Support & Answers</span>
                   </div>
-                  <h2 className="font-['Manrope'] text-2xl sm:text-4xl font-bold text-white tracking-tight">
-                    Frequently Asked Questions
-                  </h2>
+                  <h2 className="font-['Manrope'] text-2xl sm:text-4xl font-bold text-white tracking-tight">Frequently Asked Questions</h2>
                 </div>
 
                 <div className="flex flex-col gap-3">
                   {faqs.map((faq, idx) => (
-                    <div 
-                      key={idx}
-                      className="rounded-2xl bg-[#141414] border border-white/10 overflow-hidden transition-colors"
-                    >
-                      <button
-                        onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                        className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-['Manrope'] font-bold text-sm sm:text-base text-white hover:text-[#E50925] transition-colors"
-                      >
+                    <div key={idx} className="rounded-2xl bg-[#141414] border border-white/10 overflow-hidden transition-colors">
+                      <button onClick={() => setOpenFaq(openFaq === idx ? null : idx)} className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-['Manrope'] font-bold text-sm sm:text-base text-white hover:text-[#E50925] transition-colors">
                         <span>{faq.q}</span>
                         <ChevronDown className={`w-4 h-4 text-[#A1A1AA] transition-transform duration-300 flex-shrink-0 ${openFaq === idx ? 'rotate-180 text-[#E50925]' : ''}`} />
                       </button>
                       {openFaq === idx && (
-                        <div className="px-4 sm:px-5 pb-5 pt-1 text-xs sm:text-sm text-[#A1A1AA] leading-relaxed border-t border-white/10">
-                          {faq.a}
-                        </div>
+                        <div className="px-4 sm:px-5 pb-5 pt-2 text-xs sm:text-sm text-[#A1A1AA] leading-relaxed border-t border-white/10">{faq.a}</div>
                       )}
                     </div>
                   ))}
@@ -1189,16 +964,9 @@ export default function App() {
                 <div className="w-[520px] h-[300px] rounded-full bg-[#E50925]/20 blur-[130px]" />
               </div>
               <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-5">
-                <h2 className="font-['Manrope'] text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-                  Ready to Experience MovieDock?
-                </h2>
-                <p className="text-sm sm:text-base text-[#A1A1AA] max-w-lg leading-relaxed">
-                  Your cinema journey starts with one download. No credit cards, no login, zero buffering.
-                </p>
-                <button
-                  onClick={handleDownload}
-                  className="mt-2 group relative overflow-hidden inline-flex items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#E50925] via-rose-600 to-[#E50925] text-white px-10 sm:px-12 py-5 font-black text-base sm:text-lg shadow-2xl shadow-[#E50925]/50 hover:scale-[1.03] active:scale-[0.98] transition-all"
-                >
+                <h2 className="font-['Manrope'] text-3xl sm:text-5xl font-extrabold text-white tracking-tight">Ready to Experience MovieDock?</h2>
+                <p className="text-sm sm:text-base text-[#A1A1AA] max-w-lg leading-relaxed">Your cinema journey starts with one download. No credit cards, no login, zero buffering.</p>
+                <button onClick={handleDownload} className="mt-2 group relative overflow-hidden inline-flex items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#E50925] via-rose-600 to-[#E50925] text-white px-10 sm:px-12 py-5 font-black text-base sm:text-lg shadow-2xl shadow-[#E50925]/50 hover:scale-[1.03] active:scale-[0.98] transition-all">
                   <div className="absolute inset-0 w-1/2 h-full bg-white/25 animate-liquid-sweep pointer-events-none" />
                   <ArrowDownToLine className="w-6 h-6" />
                   <span>Download MovieDock APK</span>
@@ -1207,7 +975,7 @@ export default function App() {
             </section>
           </>
         ) : currentPage === 'creator' ? (
-          /* DEDICATED CREATOR SCREEN */
+          /* DEDICATED CREATOR PAGE */
           <div className="pt-24 pb-20 px-4 max-w-3xl mx-auto text-left">
             <div className="rounded-3xl p-6 sm:p-10 border border-white/10 bg-[#141414] shadow-2xl">
               <div className="space-y-4">
@@ -1222,27 +990,16 @@ export default function App() {
                 </p>
                 
                 <div className="pt-3 flex flex-wrap gap-3">
-                  <a 
-                    href={TIKTOK_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#E50925] text-white text-xs font-bold shadow-md hover:bg-[#E50925]/90 transition-all"
-                  >
+                  <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#E50925] text-white text-xs font-bold shadow-md hover:bg-[#E50925]/90 transition-all">
                     Follow Official TikTok <ArrowUpRight className="w-3.5 h-3.5" />
                   </a>
-                  <a 
-                    href={`mailto:${OFFICIAL_EMAIL}`}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1F1F23] border border-white/10 text-white text-xs font-bold hover:bg-[#27272A] transition-all"
-                  >
+                  <a href={`mailto:${OFFICIAL_EMAIL}`} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1F1F23] border border-white/10 text-white text-xs font-bold hover:bg-[#27272A] transition-all">
                     <Mail className="w-3.5 h-3.5" /> Contact Developer
                   </a>
                 </div>
 
                 <div className="pt-6">
-                  <button 
-                    onClick={() => navigateTo('home')}
-                    className="px-6 py-2.5 rounded-full bg-[#1F1F23] border border-white/10 text-white text-xs font-bold hover:bg-[#27272A] transition-all"
-                  >
+                  <button onClick={() => navigateTo('home')} className="px-6 py-2.5 rounded-full bg-[#1F1F23] border border-white/10 text-white text-xs font-bold hover:bg-[#27272A] transition-all">
                     ← Back to Home
                   </button>
                 </div>
@@ -1250,7 +1007,7 @@ export default function App() {
             </div>
           </div>
         ) : (
-          /* DEDICATED AMAZON APPSTORE PRIVACY POLICY */
+          /* FULL AMAZON APPSTORE COMPLIANT PRIVACY POLICY */
           <div className="pt-24 pb-20 px-4 max-w-4xl mx-auto text-left">
             <div className="rounded-3xl p-6 sm:p-10 border border-white/10 bg-[#141414] shadow-2xl mb-8">
               <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold uppercase tracking-wider border border-emerald-500/20 mb-3 inline-block">
@@ -1260,57 +1017,71 @@ export default function App() {
                 Privacy Policy & Content Rating Disclosure
               </h1>
               <p className="text-xs text-[#A1A1AA]">
-                Official Compliance Document • Founder: <strong>Salman Khan Orakzai</strong> • Contact: {OFFICIAL_EMAIL}
+                Official Compliance Document • Last Updated: <strong>November 2026</strong> • Founder: <strong>Salman Khan Orakzai</strong>
               </p>
 
               <div className="mt-6 p-4 rounded-2xl bg-[#171717] border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
                 <div>
-                  <div className="font-bold text-white text-sm">Salman Khan Orakzai (Founder & Lead Architect)</div>
-                  <div className="text-[#A1A1AA] mt-0.5">Bagan, Kurram Agency, Khyber Pakhtunkhwa, Pakistan</div>
+                  <div className="font-bold text-white text-sm flex items-center gap-1.5">
+                    <UserCheck className="w-4 h-4 text-[#E50925]" /> Salman Khan Orakzai (Founder & Lead Architect)
+                  </div>
+                  <div className="text-[#A1A1AA] mt-0.5">Location: Bagan, Kurram Agency, Khyber Pakhtunkhwa, Pakistan</div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <a href={`mailto:${OFFICIAL_EMAIL}`} className="px-3 py-1.5 rounded-xl bg-[#090909] border border-white/10 text-white hover:text-[#E50925] font-bold">
-                    {OFFICIAL_EMAIL}
+                <div className="flex flex-wrap items-center gap-2">
+                  <a href={`mailto:${OFFICIAL_EMAIL}`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#090909] border border-white/10 text-white hover:text-[#E50925] font-bold">
+                    <Mail className="w-3.5 h-3.5" /> {OFFICIAL_EMAIL}
                   </a>
-                  <a href={`https://wa.me/923275176283`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">
-                    WhatsApp Helpline
+                  <a href={`https://wa.me/923275176283`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">
+                    <Phone className="w-3.5 h-3.5" /> {OFFICIAL_PHONE} (03275176283)
                   </a>
                 </div>
               </div>
             </div>
 
             <div className="space-y-6 text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
-              <div className="p-6 rounded-2xl bg-[#171717] border border-white/10 space-y-3">
+              {/* 18+ Dual Disclosure */}
+              <div className="p-6 rounded-3xl bg-[#171717] border border-amber-500/30 space-y-3">
                 <h2 className="font-['Manrope'] font-bold text-base text-white flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-400" /> 1. Age Rating & Content Disclosure (18+ & General Family)
+                  <AlertTriangle className="w-4 h-4 text-amber-400" /> 1. Age Rating & Dual Content Disclosure (18+ & Non-18+)
                 </h2>
                 <p>
-                  <strong>MovieDock</strong> aggregates public media across all classifications:
+                  <strong>MovieDock</strong> is a multi-category media aggregator hosting both <strong>General Family (Non-18+)</strong> and <strong>Mature (18+)</strong> classifications:
                 </p>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li><strong>General Family Content (Non-18+):</strong> Animation, Turkish dramas, K-Dramas, documentaries, and family cinema.</li>
+                <ul className="list-disc pl-5 space-y-1.5">
+                  <li><strong>General Family Content (Non-18+):</strong> Animation, Turkish dramas, K-Dramas, documentaries, and family cinema suitable for general audiences.</li>
                   <li><strong>Mature Content (18+):</strong> Explicit action thrillers, mature themes, violence, and adult-oriented cinema strictly restricted to users 18 years of age or older.</li>
                 </ul>
-                <p>Parental supervision is strictly required for underage family members.</p>
+                <p>Parental guidance and age acknowledgment are strictly enforced for underage users.</p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-[#171717] border border-white/10 space-y-2">
-                <h2 className="font-['Manrope'] font-bold text-base text-white">2. Zero Personal Data Logging</h2>
-                <p>We do not collect names, emails, passwords, credit cards, or track user browsing behavior. Streaming is 100% anonymous.</p>
+              {/* Zero Logging */}
+              <div className="p-6 rounded-3xl bg-[#171717] border border-white/10 space-y-2">
+                <h2 className="font-['Manrope'] font-bold text-base text-white flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-[#E50925]" /> 2. Zero Personal Data Logging
+                </h2>
+                <p>We do not collect names, emails, passwords, physical addresses, credit cards, or track individual user browsing history. Streaming is 100% anonymous.</p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-[#171717] border border-white/10 space-y-2">
-                <h2 className="font-['Manrope'] font-bold text-base text-white">3. Device Permissions & Downloads</h2>
-                <p>Storage access is strictly used when a user initiates a download to save media directly into their device's native /Download folder.</p>
+              {/* Permissions */}
+              <div className="p-6 rounded-3xl bg-[#171717] border border-white/10 space-y-2">
+                <h2 className="font-['Manrope'] font-bold text-base text-white flex items-center gap-2">
+                  <Smartphone className="w-4 h-4 text-sky-400" /> 3. Device Permissions & Offline Downloads
+                </h2>
+                <p>Storage access is strictly used when a user initiates an offline download to save MP4/MKV media files directly into their device's native <code className="text-[#E50925]">/Download</code> directory.</p>
+              </div>
+
+              {/* DMCA */}
+              <div className="p-6 rounded-3xl bg-[#171717] border border-white/10 space-y-2">
+                <h2 className="font-['Manrope'] font-bold text-base text-white flex items-center gap-2">
+                  <Scale className="w-4 h-4 text-emerald-400" /> 4. DMCA & Copyright Compliance (17 U.S.C. § 512)
+                </h2>
+                <p>MovieDock does not host proprietary video streams on origin servers. Copyright owners may submit takedown inquiries directly to <a href={`mailto:${OFFICIAL_EMAIL}`} className="text-[#E50925] underline font-bold">{OFFICIAL_EMAIL}</a>.</p>
               </div>
             </div>
 
             <div className="mt-8 text-center">
-              <button 
-                onClick={() => navigateTo('home')}
-                className="px-6 py-2.5 rounded-full bg-[#1F1F23] border border-white/10 text-white text-xs font-bold hover:bg-[#27272A]"
-              >
-                ← Back to Home
+              <button onClick={() => navigateTo('home')} className="px-6 py-3 rounded-full bg-[#1F1F23] border border-white/10 text-white text-xs font-bold hover:bg-[#27272A]">
+                ← Back to MovieDock Home
               </button>
             </div>
           </div>
@@ -1318,22 +1089,16 @@ export default function App() {
       </main>
 
       {/* ========================================================================= */}
-      {/* 11. FOOTER (MD REPLACED WITH OFFICIAL LOGO) */}
+      {/* 11. FULL FOOTER */}
       {/* ========================================================================= */}
       <footer className="bg-[#111111] border-t border-white/10 pt-14 pb-10 text-left">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
             
-            {/* Col 1: Brand */}
             <div className="lg:col-span-5 flex flex-col gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full p-0.5 bg-gradient-to-br from-[#E50925] to-[#171717] flex items-center justify-center overflow-hidden">
-                  <img 
-                    src="/images/app-icon.png" 
-                    alt="Logo" 
-                    className="w-full h-full object-contain rounded-full bg-black" 
-                    onError={(e) => e.currentTarget.style.display = 'none'}
-                  />
+                  <img src="/images/app-icon.png" alt="Logo" className="w-full h-full object-contain rounded-full bg-black" onError={(e) => e.currentTarget.style.display = 'none'} />
                 </div>
                 <span className="font-['Manrope'] text-lg font-bold text-white">MovieDock Ecosystem</span>
               </div>
@@ -1342,7 +1107,6 @@ export default function App() {
               </p>
             </div>
 
-            {/* Col 2: Navigation */}
             <div className="lg:col-span-2 flex flex-col gap-3">
               <h3 className="text-xs font-bold text-white uppercase tracking-wider">Explore</h3>
               <ul className="flex flex-col gap-2 text-xs text-[#A1A1AA]">
@@ -1353,18 +1117,16 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Col 3: Support */}
             <div className="lg:col-span-3 flex flex-col gap-3">
               <h3 className="text-xs font-bold text-white uppercase tracking-wider">Support & Channels</h3>
               <ul className="flex flex-col gap-2 text-xs text-[#A1A1AA]">
                 <li><a href={MICROSOFT_STORE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white">Microsoft Store (PC)</a></li>
                 <li><a href={WEB_APP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white">Web Streaming App</a></li>
                 <li><a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white">Official TikTok</a></li>
-                <li><a href={`mailto:${OFFICIAL_EMAIL}`} className="hover:text-white">Contact Developer</a></li>
+                <li><a href={`mailto:${OFFICIAL_EMAIL}`} className="hover:text-white">Email: {OFFICIAL_EMAIL}</a></li>
               </ul>
             </div>
 
-            {/* Col 4: Legal */}
             <div className="lg:col-span-2 flex flex-col gap-3">
               <h3 className="text-xs font-bold text-white uppercase tracking-wider">Legal</h3>
               <ul className="flex flex-col gap-2 text-xs text-[#A1A1AA]">
@@ -1376,19 +1138,12 @@ export default function App() {
 
           </div>
 
-          {/* Bottom Bar */}
           <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A1A1AA]">
-            <span>© 2026 MovieDock. Crafted with passion by <strong>Salman Khan Orakzai</strong>.</span>
+            <span>© 2026 MovieDock. Crafted with passion by <strong>Salman Khan Orakzai</strong> • Helpline: {OFFICIAL_PHONE}</span>
             <div className="flex items-center gap-3">
-              <a href={WEB_APP_URL} target="_blank" rel="noopener noreferrer" className="p-2 rounded-full bg-[#141414] hover:text-white">
-                <Globe className="w-3.5 h-3.5" />
-              </a>
-              <a href={MICROSOFT_STORE_URL} target="_blank" rel="noopener noreferrer" className="p-2 rounded-full bg-[#141414] hover:text-white">
-                <Laptop className="w-3.5 h-3.5" />
-              </a>
-              <button onClick={handleDownload} className="p-2 rounded-full bg-[#141414] hover:text-[#E50925]">
-                <Smartphone className="w-3.5 h-3.5" />
-              </button>
+              <a href={WEB_APP_URL} target="_blank" rel="noopener noreferrer" className="p-2 rounded-full bg-[#141414] hover:text-white"><Globe className="w-3.5 h-3.5" /></a>
+              <a href={MICROSOFT_STORE_URL} target="_blank" rel="noopener noreferrer" className="p-2 rounded-full bg-[#141414] hover:text-white"><Laptop className="w-3.5 h-3.5" /></a>
+              <button onClick={handleDownload} className="p-2 rounded-full bg-[#141414] hover:text-[#E50925]"><Smartphone className="w-3.5 h-3.5" /></button>
             </div>
           </div>
         </div>
@@ -1405,10 +1160,7 @@ export default function App() {
             <p className="text-xs text-[#A1A1AA] mb-5">{downloadStatus}</p>
 
             <div className="w-full h-2.5 bg-[#090909] rounded-full overflow-hidden p-0.5 mb-3 border border-white/10">
-              <div 
-                className="h-full bg-gradient-to-r from-[#E50925] via-rose-500 to-[#E50925] rounded-full transition-all duration-500 ease-out"
-                style={{ width: `${downloadStep}%` }}
-              />
+              <div className="h-full bg-gradient-to-r from-[#E50925] via-rose-500 to-[#E50925] rounded-full transition-all duration-500 ease-out" style={{ width: `${downloadStep}%` }} />
             </div>
             
             <div className="flex justify-between text-xs font-bold text-[#A1A1AA] mb-4">
@@ -1418,10 +1170,7 @@ export default function App() {
 
             <div className="pt-3 border-t border-white/10 text-[11px] text-[#A1A1AA]">
               If download doesn't start automatically,{' '}
-              <a 
-                href={releaseData.downloadUrl} 
-                className="text-[#E50925] font-bold underline inline-flex items-center gap-0.5"
-              >
+              <a href={releaseData.downloadUrl} className="text-[#E50925] font-bold underline inline-flex items-center gap-0.5">
                 tap here <ExternalLink className="w-3 h-3" />
               </a>
             </div>
